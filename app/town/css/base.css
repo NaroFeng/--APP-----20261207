@@ -1,0 +1,176 @@
+/* ==========================================================================
+   base.css — 設計 tokens、reset、字體階梯
+   --------------------------------------------------------------------------
+   適老化重點（AGENTS.md §2）：
+     · 基準字體 20px，下限 18px
+     · 觸控目標下限 48px，主按鈕 56px
+     · 內文對比 ≥ 4.5:1
+     · 不使用 vw/vmin 決定字級
+   ========================================================================== */
+
+:root {
+  /* ---------- 色彩（沿用 home/ 姊妹專案的暖色調色板） ---------- */
+  --c-bg:          #f5f1ee;
+  --c-surface:     #fffdfb;
+  --c-surface-2:   #f0e9e4;
+  --c-ink:         #2f2a26;   /* 深咖啡，對 surface 對比 > 12:1 */
+  --c-ink-soft:    #5c524b;   /* 次要文字，對 surface 對比 > 7:1  */
+  --c-line:        #d9cec6;
+  --c-brand:       #b4653f;   /* 赤陶：主要行動色 */
+  --c-brand-dark:  #8f4a2b;
+  --c-accent:      #2f7a3d;   /* 健康綠：達標 / 正向回饋 */
+  --c-warn:        #b3261e;   /* 錯誤 / 危險 */
+  --c-focus:       #1b6ca8;   /* 焦點外框（對 --c-bg 對比 > 3:1） */
+  --c-milestone:   #8a5a00;   /* 里程碑金 */
+  --c-gold:        #b8860b;
+
+  /* ---------- 字體階梯 ---------- */
+  --fs-body:   20px;
+  --fs-note:   18px;
+  --fs-btn:    22px;
+  --fs-h3:     24px;
+  --fs-h2:     28px;
+  --fs-h1:     32px;
+  --fs-num:    40px;
+
+  /* ---------- ★ 長者「特大字體」倍率 ---------- */
+  /* 1 = 標準；1.18 = 開啟（html.is-large-text） */
+  --font-scale: 1;
+
+  /* ---------- 尺寸 ---------- */
+  --tap-min:      48px;
+  --tap-primary:  56px;
+  --radius:       18px;
+  --radius-lg:    26px;
+  --radius-pill:  999px;
+  --gap:          12px;
+  --shadow-1: 0 2px 8px rgba(60, 42, 32, 0.10);
+  --shadow-2: 0 10px 30px rgba(60, 42, 32, 0.18);
+  --shadow-3: 0 18px 50px rgba(40, 28, 20, 0.28);
+
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC",
+          "Hiragino Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* ==========================================================================
+   ★ 長者「特大字體」開關（html.is-large-text）
+   --------------------------------------------------------------------------
+   · --font-scale = 1（預設）/ 1.18（開啟）
+   · 只放大「主要正文 / 按鈕 / 彈窗標題 / 清單文字」
+   · ★ 不動頂列、底部三鍵列與棋盤 → 主畫面維持零捲動、棋盤比例不崩壞
+   ========================================================================== */
+html.is-large-text { --font-scale: 1.18; }
+
+html.is-large-text body { font-size: calc(var(--fs-body) * var(--font-scale)); }
+html.is-large-text .btn { font-size: calc(var(--fs-btn) * var(--font-scale)); }
+html.is-large-text .modal__title { font-size: calc(var(--fs-h3) * var(--font-scale)); }
+html.is-large-text .menu__item-label { font-size: calc(var(--fs-h3) * var(--font-scale)); }
+html.is-large-text .menu__item-desc { font-size: calc(var(--fs-note) * var(--font-scale)); }
+html.is-large-text .timeline__name { font-size: calc(var(--fs-body) * var(--font-scale)); }
+html.is-large-text .timeline__daylabel { font-size: calc(var(--fs-h3) * var(--font-scale)); }
+html.is-large-text .timeline__stat-label { font-size: calc(var(--fs-note) * var(--font-scale)); }
+html.is-large-text .note__cat-label { font-size: calc(var(--fs-h3) * var(--font-scale)); }
+html.is-large-text .field__label { font-size: calc(var(--fs-note) * var(--font-scale)); }
+html.is-large-text .field__input { font-size: calc(var(--fs-body) * var(--font-scale)); }
+html.is-large-text .dedupe__text { font-size: calc(var(--fs-h3) * var(--font-scale)); }
+
+/* ==========================================================================
+   ★ 時間感知日夜背景（純 CSS；class 由 js/extras.js 依本機時段切換）
+   --------------------------------------------------------------------------
+   · time-morning 05–10 ｜ time-day 11–16 ｜ time-evening 17–19 ｜ time-night 20–04
+   · ★ 全部維持「淺色暖調」→ 文字對比不變、暗色建築外框不會吃掉細節
+   ========================================================================== */
+body.time-morning { --c-bg: linear-gradient(180deg, #fdf7ec 0%, #f6efe2 100%); }
+body.time-day { --c-bg: linear-gradient(180deg, #f8f4ee 0%, #f5f1ee 100%); }
+body.time-evening { --c-bg: linear-gradient(180deg, #fbeadf 0%, #f4dfd3 100%); }
+body.time-night { --c-bg: linear-gradient(180deg, #eceae6 0%, #e3e0da 100%); }
+
+/* ---------- reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: var(--fs-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ==========================================================================
+   ★ 版面鎖定：手機主畫面不可被拉動（但彈窗內容仍可捲動）
+   --------------------------------------------------------------------------
+   長者常常「刷一下」頁面，結果整個城市被拉走、按不到按鈕。
+   因此把 html / body / #app 鎖成「剛好一屏」，並交給彈窗自己捲動。
+   · height: 100dvh（有 100vh fallback）→ 永遠剛好一屏
+   · overflow: hidden                    → 底層城市不會被拖動
+   · overscroll-behavior: none          → 下拉不再觸發瀏覽器的回彈
+   · touch-action: manipulation         → 關掉雙擊縮放，保留正常滑動
+   ========================================================================== */
+html, body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+/* ★ [hidden] 必須真的隱藏
+   很多元件有明確的 display（.btn 是 inline-flex、.city__banner 是 flex…），
+   會蓋掉瀏覽器預設的 [hidden] { display: none }，造成「隱藏了卻還看得到」。
+   這裡全域強制處理，避免到處踩雷。 */
+[hidden] { display: none !important; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ---------- 焦點：明顯、不可移除 ---------- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- 長者友善：減少動態 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 螢幕閱讀器專用 ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 捲動 ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--c-line);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-track { background: transparent; }

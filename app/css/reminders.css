@@ -291,3 +291,6 @@
 
 /* 390px 寬度：4 顆導覽按鈕均分、不換行、不水平溢出 */
 .bottom-nav .nav-btn { min-width: 0; flex: 1 1 0; padding-inline: 0.25rem; }
+
+/* ★ 底部導覽列固定 4 欄均分（覆蓋其他欄數設定，避免按鈕被擠掉） */
+.bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }

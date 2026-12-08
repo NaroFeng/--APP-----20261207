@@ -1,0 +1,89 @@
+/* ==========================================================================
+   embed.css — 嵌入版（iframe / 子目錄）專用版面
+   --------------------------------------------------------------------------
+   觸發條件：<html class="is-embed">
+     · 由 js/main.js 偵測「在 iframe 內」或網址帶 ?embed=1 時加上
+     · 獨立開啟 index.html → 不會加上 → 維持長者友善的「主畫面零捲動」預設
+   ★ 本檔獨立開啟時完全無作用（所有選擇器都以 .is-embed 開頭）。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   ① 主 App 每日事件提示（js/main-app-bridge.js 動態插入到 .city__head）
+   -------------------------------------------------------------------------- */
+.mainapp-hint {
+  display: block;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--c-good, #3f8f6b);
+  border-radius: var(--radius, 12px);
+  background: var(--c-surface-2, #f6f1ec);
+  color: var(--c-ink, #33302c);
+  font-size: var(--fs-note, 15px);
+  font-weight: 700;
+  line-height: 1.45;
+  /* ★ 長者看得清楚：長字自動換行，絕不撐出水平捲軸 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.mainapp-hint[hidden] { display: none !important; }
+
+/* 記事 Step 1 內的同一則提示（顏色沿用同一組變數） */
+.note__hint--mainapp {
+  display: block;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--c-good, #3f8f6b);
+  border-radius: var(--radius, 12px);
+  background: var(--c-surface-2, #f6f1ec);
+  color: var(--c-ink, #33302c);
+  font-size: var(--fs-note, 15px);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   ② 嵌入模式：改為「可垂直捲動」＋「零水平溢出」
+   --------------------------------------------------------------------------
+   獨立版：html/body = height:100dvh + overflow:hidden（主畫面零捲動）
+   嵌入版：解除鎖定 → 內容高於視窗時可正常上下捲動
+           overflow-x:hidden + max-width:100% → 390px 視窗絕不產生橫向捲軸
+   ========================================================================== */
+html.is-embed {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.is-embed body {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+/* ★ App Shell：解除「剛好一屏」的硬鎖，改為內容撐高 → 頁面可捲動 */
+html.is-embed #app {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+/* ★ 主內容：解除 overflow:hidden（否則內容被裁掉、捲不動） */
+html.is-embed .main {
+  overflow: visible;
+  min-height: 0;
+}
+
+/* ★ 任何元素都不得撐出視窗寬度（390px 視窗 → scrollWidth 必須 ≤ 390） */
+html.is-embed *,
+html.is-embed *::before,
+html.is-embed *::after {
+  max-width: 100%;
+}

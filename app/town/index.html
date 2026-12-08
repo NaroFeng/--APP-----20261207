@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>銀髮生活城市</title>
+<meta name="description" content="給長者的生活紀錄 PWA：喝水、吃藥、記帳、運動、聊天、保健，完成日常小事就能在 7×7 生活城市裡養出建築。純本地儲存、離線可用。" />
+<meta name="theme-color" content="#f5f1ee" />
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="./assets/icons/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="銀髮生活城市" />
+
+<link rel="stylesheet" href="./css/base.css" />
+<link rel="stylesheet" href="./css/layout.css" />
+<link rel="stylesheet" href="./css/components.css" />
+<link rel="stylesheet" href="./css/city.css" />
+<link rel="stylesheet" href="./css/board-iso.css" />
+<link rel="stylesheet" href="./css/backgrounds.css" />
+<link rel="stylesheet" href="./css/embed.css" />
+</head>
+<body>
+
+<!-- ============ 開機畫面 ============ -->
+<div id="boot-screen" class="boot" role="status" aria-live="polite">
+  <div class="boot__card">
+    <div class="boot__icon" aria-hidden="true">🏙️</div>
+    <p class="boot__title">銀髮生活城市</p>
+    <p class="boot__text" id="boot-text">正在整理今天的紀錄…</p>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ============ 頂列（單排・極簡） ============ -->
+  <header class="topbar" role="banner">
+    <div class="topbar__row">
+      <span class="topbar__date" id="today-label">—</span>
+      <span class="topbar__spacer"></span>
+      <span class="topbar__stat" id="coin-label">🪙 0</span>
+      <span class="topbar__title" id="city-title" hidden></span>
+    </div>
+  </header>
+
+  <!-- ============ 主內容：城市為主角 ============ -->
+  <main class="main">
+    <section class="city" aria-labelledby="city-heading">
+      <div class="city__head">
+        <h2 class="city__title" id="city-heading">
+          <button class="city__name" id="btn-city-name" type="button"
+                  aria-label="幫城市取名字">
+            <span id="city-name-text">我的城市</span><span aria-hidden="true"> ✏️</span>
+          </button>
+        </h2>
+        <p class="city__meta" id="city-meta">—</p>
+      </div>
+
+      <!-- ★ 鏡頭視窗：overflow hidden + touch-action none → 拖移／縮放不帶動頁面 -->
+      <div class="city__boardwrap" id="board-wrap">
+        <div class="board" id="board" aria-label="7×7 城市棋盤"></div>
+
+        <!-- 鏡頭縮放控制列（右下角；隔離在棋盤堆疊內 → 絕不刺穿任何彈窗） -->
+        <div class="iso-zoom" id="iso-zoom" role="group" aria-label="棋盤縮放">
+          <button class="iso-zoom__btn" type="button" data-zoom="in" aria-label="放大棋盤">＋</button>
+          <button class="iso-zoom__btn" type="button" data-zoom="out" aria-label="縮小棋盤">－</button>
+          <button class="iso-zoom__btn" type="button" data-zoom="reset" aria-label="還原預設縮放">↺</button>
+        </div>
+      </div>
+
+      <!-- 放置／搬家提示橫幅（位於棋盤下方，不遮住格子） -->
+      <div class="city__banner" id="city-banner" hidden></div>
+    </section>
+  </main>
+
+  <!-- ============ 朋友 NPC 獨立步道（棋盤與底部三鍵列之間） ============ -->
+  <div class="npc-walkway" id="npc-walkway">
+    <div class="friends iso-npcs" id="friends" aria-label="朋友"></div>
+  </div>
+
+  <!-- ============ 底部固定三鍵拇指列 ============ -->
+  <nav class="thumbbar" id="thumbbar" aria-label="主要操作">
+    <button class="thumb thumb--side" id="btn-left" type="button">🤝 合併</button>
+    <button class="thumb thumb--main" id="btn-note" type="button">＋ 記事</button>
+    <button class="thumb thumb--side" id="btn-menu" type="button">☰ 選單</button>
+  </nav>
+</div>
+
+<!-- ============ 記事 Modal（兩步漸進式） ============ -->
+<div class="modal" id="note-modal" role="dialog" aria-modal="true"
+     aria-labelledby="note-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="note-title">記事</h2>
+      <button class="modal__close" type="button" data-close="note-modal"
+              aria-label="關閉記事視窗">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <!-- Step 1：選類別 -->
+      <section id="note-step1">
+        <!-- Phase 3 語音快速記事槽位（js/voice.js 動態掛載） -->
+        <div class="note__voiceslot" id="note-voice-slot" role="group"
+             aria-label="語音快速記事"></div>
+        <p class="note__hint">今天要記錄什麼呢？</p>
+        <div class="note__cats" id="note-cats"></div>
+      </section>
+
+      <!-- Step 2：依類別差異化欄位 -->
+      <section id="note-step2" hidden>
+        <button class="note__back" id="note-back" type="button">‹ 換一件事</button>
+        <div id="note-step2-body"></div>
+      </section>
+    </div>
+
+    <footer class="modal__foot" id="note-foot" hidden>
+      <!-- 零斷點蓋房導流 -->
+      <button class="btn btn--primary btn--block" id="note-btn-build" type="button">
+        🏗️ 馬上蓋在城市裡
+      </button>
+      <button class="btn btn--soft btn--block" id="note-btn-warehouse" type="button">
+        📦 先放倉庫
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 防呆確認 Modal（30 / 240 分鐘分流） ============ -->
+<div class="modal" id="dedupe-modal" role="dialog" aria-modal="true"
+     aria-labelledby="dedupe-title" aria-describedby="dedupe-text" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="dedupe-title">等等，好像剛剛記過了！</h2>
+    </header>
+
+    <div class="modal__body">
+      <p class="dedupe__text" id="dedupe-text">—</p>
+    </div>
+
+    <footer class="modal__foot">
+      <div class="dedupe__actions">
+        <button class="btn btn--good btn--block" id="dedupe-primary" type="button">
+          💊 不同的新藥物/新事件
+        </button>
+        <button class="btn btn--soft btn--block" id="dedupe-snooze" type="button" hidden>
+          ⏰ 延後 30 分鐘再提醒
+        </button>
+        <button class="btn btn--ghost btn--block" id="dedupe-cancel" type="button">
+          ❌ 不小心按錯了
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 建築放大詳情 Modal ============ -->
+<div class="modal" id="building-modal" role="dialog" aria-modal="true"
+     aria-labelledby="building-name" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="building-name">建築</h2>
+      <button class="modal__close" type="button" data-close="building-modal"
+              aria-label="關閉建築視窗">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="bdetail">
+        <div class="bdetail__art">
+          <span class="bdetail__emoji" id="building-emoji" aria-hidden="true">🏙️</span>
+          <img class="bdetail__img" id="building-img" alt="" />
+        </div>
+        <p class="bdetail__level" id="building-level">—</p>
+        <p class="bdetail__type" id="building-type">—</p>
+        <p class="bdetail__theme" id="building-theme">—</p>
+      </div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="btn-move" type="button">
+        📍 搬家
+      </button>
+      <button class="btn btn--danger btn--block" id="btn-demolish" type="button">
+        🧹 拆除(不退費)
+      </button>
+      <button class="btn btn--good btn--block" id="btn-retire" type="button">
+        💰 退休（永久收藏）
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 主題館 Modal ============ -->
+<div class="modal" id="theme-modal" role="dialog" aria-modal="true"
+     aria-labelledby="theme-modal-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="theme-modal-title">🎨 主題館</h2>
+      <button class="modal__close" type="button" data-close="theme-modal"
+              aria-label="關閉主題館">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <p class="theme__coins" id="theme-coins">—</p>
+      <div class="theme__list" id="theme-list"></div>
+
+      <!-- ★ 城市場景背景（js/backgrounds.js 渲染） -->
+      <h3 class="theme__section-title">🖼️ 城市背景</h3>
+      <div class="theme__list" id="bg-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 通用大字體確認 Modal（拆除／退休／購買） ============ -->
+<div class="modal" id="confirm-modal" role="dialog" aria-modal="true"
+     aria-labelledby="confirm-title" aria-describedby="confirm-text" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="confirm-title">確定嗎？</h2>
+    </header>
+
+    <div class="modal__body">
+      <p class="dedupe__text" id="confirm-text">—</p>
+    </div>
+
+    <footer class="modal__foot">
+      <div class="dedupe__actions">
+        <button class="btn btn--primary btn--block" id="confirm-ok" type="button">
+          ✅ 確定
+        </button>
+        <button class="btn btn--ghost btn--block" id="confirm-cancel" type="button">
+          ❌ 取消
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 收藏圖鑑 Modal ============ -->
+<div class="modal" id="collection-modal" role="dialog" aria-modal="true"
+     aria-labelledby="collection-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="collection-title">🏆 收藏圖鑑</h2>
+      <button class="modal__close" type="button" data-close="collection-modal"
+              aria-label="關閉收藏圖鑑">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="collection__list" id="collection-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 倉庫 Modal（待放置建築） ============ -->
+<div class="modal" id="warehouse-modal" role="dialog" aria-modal="true"
+     aria-labelledby="warehouse-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="warehouse-title">📦 待放置的建築</h2>
+      <button class="modal__close" type="button" data-close="warehouse-modal"
+              aria-label="關閉倉庫">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <p class="empty" id="warehouse-hint">選一棟建築，就可以把它放進城市裡。</p>
+      <div class="warehouse__list" id="warehouse-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 選擇合併 Modal（方案 B：可單組合併 + 全部一鍵合併） ============ -->
+<div class="modal" id="merge-modal" role="dialog" aria-modal="true"
+     aria-labelledby="merge-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="merge-title">🤝 選擇合併</h2>
+      <button class="modal__close" type="button" data-close="merge-modal"
+              aria-label="關閉合併視窗">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <p class="empty" id="merge-hint">選一組，兩棟同等級的建築就會升級一級：</p>
+      <div class="merge__list" id="merge-list"></div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="merge-all" type="button">
+        ✨ 全部一鍵合併
+      </button>
+      <button class="btn btn--ghost btn--block" id="merge-close" type="button">
+        ❌ 關閉
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 生活紀錄時間軸 Modal ============ -->
+<div class="modal" id="history-modal" role="dialog" aria-modal="true"
+     aria-labelledby="history-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="history-title">📖 生活紀錄</h2>
+      <button class="modal__close" type="button" data-close="history-modal"
+              aria-label="關閉生活紀錄">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <button class="btn btn--primary btn--block" id="btn-postcard" type="button">
+        🖼️ 分享今日明信片
+      </button>
+      <!-- ★ 本月打卡月曆 ＋ 🔥 連續紀錄天數（js/extras.js 渲染） -->
+      <div class="checkin" id="history-checkin"></div>
+      <div class="timeline__stats" id="history-stats"></div>
+      <div class="timeline" id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 明信片預覽確認 Modal ============ -->
+<div class="modal" id="postcard-modal" role="dialog" aria-modal="true"
+     aria-labelledby="postcard-modal-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="postcard-modal-title">🖼️ 今日明信片</h2>
+      <button class="modal__close" type="button" data-close="postcard-modal"
+              aria-label="關閉明信片預覽">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <img class="postcard__preview" id="postcard-preview"
+           alt="今日明信片預覽圖（3 比 2 橫幅）" />
+      <div class="postcard__modes" role="group" aria-label="明信片排法選擇">
+        <button class="btn btn--step is-on" id="postcard-mode-actual" type="button">
+          🗺️ 依照擺設
+        </button>
+        <button class="btn btn--step" id="postcard-mode-compact" type="button">
+          🧩 集中排列
+        </button>
+        <button class="btn btn--step" id="postcard-shuffle" type="button" hidden>
+          🔀 換個排法
+        </button>
+      </div>
+      <p class="postcard__hint">「依照擺設」＝照您在城市裡的樣子；「集中排列」＝把建築聚成一座緊密小島。</p>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="postcard-share" type="button">
+        📤 分享／儲存明信片
+      </button>
+      <button class="btn btn--ghost btn--block" id="postcard-close" type="button">
+        ❌ 關閉
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 選單 Modal ============ -->
+<div class="modal" id="menu-modal" role="dialog" aria-modal="true"
+     aria-labelledby="menu-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="menu-title">☰ 選單</h2>
+      <button class="modal__close" type="button" data-close="menu-modal"
+              aria-label="關閉選單">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <!-- ★ 「📲 加到手機桌面」（Standalone 模式由 js/extras.js 自動隱藏） -->
+      <div class="install">
+        <button class="install__btn" id="install-btn" type="button" hidden>
+          📲 加到手機桌面
+        </button>
+        <div class="install__guide" id="install-guide" hidden>
+          <p>① 點瀏覽器下方的「分享」圖示 📤</p>
+          <p>② 往下滑選擇「加入主畫面」</p>
+        </div>
+      </div>
+      <div class="menu__list" id="menu-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 城鎮命名 Modal ============ -->
+<div class="modal" id="city-name-modal" role="dialog" aria-modal="true"
+     aria-labelledby="city-name-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="city-name-title">✏️ 幫城市取名字</h2>
+      <button class="modal__close" type="button" data-close="city-name-modal"
+              aria-label="關閉取名視窗">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="city-name-input">您想叫它什麼名字？（最多 12 個字）</label>
+        <input class="field__input" id="city-name-input" type="text" maxlength="12"
+               autocomplete="off" enterkeyhint="done" placeholder="例如：金門長者之城" />
+      </div>
+      <p class="field__note">不想取名也沒關係，留空就會用「我的城市」。</p>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="city-name-save" type="button">
+        💾 儲存
+      </button>
+      <button class="btn btn--soft btn--block" id="city-name-cancel" type="button">
+        ❌ 取消
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 藥品清單 Modal（吃另一種藥） ============ -->
+<div class="modal" id="med-pick-modal" role="dialog" aria-modal="true"
+     aria-labelledby="med-pick-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="med-pick-title">💊 吃另一種藥</h2>
+      <button class="modal__close" type="button" data-close="med-pick-modal"
+              aria-label="關閉藥品清單">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <p class="empty">選擇您要記錄的藥品：</p>
+      <div class="rec-quick" id="med-pick-list"></div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="med-pick-new" type="button">
+        ➕ 登記新藥
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 藥品方案 Modal（含服藥時間 / .ics） ============ -->
+<div class="modal" id="med-setup-modal" role="dialog" aria-modal="true"
+     aria-labelledby="med-setup-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="med-setup-title">💊 登記新藥</h2>
+      <button class="modal__close" type="button" data-close="med-setup-modal"
+              aria-label="關閉藥品設定">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="med-setup-name">藥品名稱</label>
+        <input class="field__input" id="med-setup-name" type="text"
+               autocomplete="off" enterkeyhint="done" placeholder="例如：降血壓藥" />
+        <div id="med-setup-dictation"></div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">這是什麼藥？</span>
+        <div class="rec-target">
+          <button class="btn btn--step is-on" id="med-setup-short" type="button">
+            📋 短期處方（吃幾天就好）
+          </button>
+          <button class="btn btn--step" id="med-setup-long" type="button">
+            ♾️ 長期藥（天天都要吃）
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">每天要吃幾次？</span>
+        <div class="rec-target" id="med-setup-daily"></div>
+      </div>
+
+      <div class="field" id="med-setup-course-field">
+        <span class="field__label">要吃幾天？</span>
+        <div class="rec-target" id="med-setup-course"></div>
+      </div>
+
+      <!-- ★ 服藥時間（Phase 2.5） -->
+      <div class="field" id="med-setup-times-field">
+        <span class="field__label">每天什麼時間吃？（可以自己改）</span>
+        <div class="med-times" id="med-setup-times"></div>
+        <p class="field__note">每段間隔至少 4 小時，比較安全。</p>
+      </div>
+
+      <label class="switch" id="med-setup-bedtime-wrap">
+        <input class="switch__box" id="med-setup-bedtime" type="checkbox" />
+        <span class="switch__text">🌙 含睡前（每天多一次）</span>
+      </label>
+
+      <div class="field" id="med-setup-actions-field">
+        <button class="btn btn--soft btn--block" id="med-setup-ics" type="button">
+          ⏰ 加入手機行事曆提醒
+        </button>
+        <p class="field__note">會下載一個 .ics 檔，用手機的「行事曆」App 打開，就會在鎖螢幕時響鈴提醒。</p>
+      </div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="med-setup-save" type="button">
+        💾 儲存
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 朋友名單 Modal（新增／編輯／刪除朋友） ============ -->
+<div class="modal" id="friends-modal" role="dialog" aria-modal="true"
+     aria-labelledby="friends-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="friends-title">👥 朋友名單</h2>
+      <button class="modal__close" type="button" data-close="friends-modal"
+              aria-label="關閉朋友名單">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="menu__list" id="friends-list"></div>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="friends-add" type="button">
+        ➕ 新增朋友
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 朋友編輯 Modal（新增／修改） ============ -->
+<div class="modal" id="friend-edit-modal" role="dialog" aria-modal="true"
+     aria-labelledby="friend-edit-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="friend-edit-title">➕ 新增朋友</h2>
+      <button class="modal__close" type="button" data-close="friend-edit-modal"
+              aria-label="關閉朋友編輯視窗">✕</button>
+    </header>
+
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="friend-name">朋友的名字</label>
+        <input class="field__input" id="friend-name" type="text"
+               autocomplete="off" enterkeyhint="done" placeholder="例如：隔壁王阿姨" />
+      </div>
+
+      <div class="field">
+        <span class="field__label">選一個頭像</span>
+        <div class="picker" id="friend-avatars" role="group" aria-label="選擇頭像"></div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">選一個顏色</span>
+        <div class="picker" id="friend-colors" role="group" aria-label="選擇顏色"></div>
+      </div>
+
+      <p class="field__note" id="friend-edit-note">名字可以自己改，選好之後按「儲存」。</p>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="friend-save" type="button">
+        💾 儲存
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 延後提醒彈窗（站內） ============ -->
+<div class="modal" id="snooze-modal" role="dialog" aria-modal="true"
+     aria-labelledby="snooze-title" hidden>
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel">
+    <header class="modal__head">
+      <h2 class="modal__title" id="snooze-title">⏰ 提醒時間到囉！</h2>
+    </header>
+
+    <div class="modal__body">
+      <p class="dedupe__text" id="snooze-text">—</p>
+    </div>
+
+    <footer class="modal__foot">
+      <button class="btn btn--primary btn--block" id="snooze-ok" type="button">
+        ✅ 我知道了
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- 朋友對話氣泡 -->
+<div class="friend-talk" id="friend-talk" role="status" aria-live="polite" hidden></div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- 螢幕閱讀器播報區 -->
+<div class="sr-only" id="live-region" role="status" aria-live="polite"></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

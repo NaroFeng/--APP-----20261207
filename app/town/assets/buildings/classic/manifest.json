@@ -1,0 +1,40 @@
+{
+  "pack": "silver-life-city-buildings",
+  "resolution": "512x512",
+  "format": "PNG (RGBA, transparent background, bottom-aligned isometric tiles)",
+  "count": 24,
+  "categories": [
+    "medicine",
+    "water",
+    "vault",
+    "garden",
+    "social",
+    "wellness"
+  ],
+  "files": [
+    "assets/buildings/medicine_lv1.png",
+    "assets/buildings/medicine_lv2.png",
+    "assets/buildings/medicine_lv3.png",
+    "assets/buildings/medicine_lv4.png",
+    "assets/buildings/water_lv1.png",
+    "assets/buildings/water_lv2.png",
+    "assets/buildings/water_lv3.png",
+    "assets/buildings/water_lv4.png",
+    "assets/buildings/vault_lv1.png",
+    "assets/buildings/vault_lv2.png",
+    "assets/buildings/vault_lv3.png",
+    "assets/buildings/vault_lv4.png",
+    "assets/buildings/garden_lv1.png",
+    "assets/buildings/garden_lv2.png",
+    "assets/buildings/garden_lv3.png",
+    "assets/buildings/garden_lv4.png",
+    "assets/buildings/social_lv1.png",
+    "assets/buildings/social_lv2.png",
+    "assets/buildings/social_lv3.png",
+    "assets/buildings/social_lv4.png",
+    "assets/buildings/wellness_lv1.png",
+    "assets/buildings/wellness_lv2.png",
+    "assets/buildings/wellness_lv3.png",
+    "assets/buildings/wellness_lv4.png"
+  ]
+}

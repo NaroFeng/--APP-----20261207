@@ -1,0 +1,773 @@
+/* ==========================================================================
+   components.css — 按鈕 / 卡片 / 進度條 / Modal / Toast
+   ========================================================================== */
+
+/* ==========================================================================
+   類別卡片
+   ========================================================================== */
+.cat {
+  background: var(--c-surface);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- 大按鈕（主要行動） ---------- */
+.cat__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap-primary);
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--c-brand);
+  color: #fff;
+  font-size: var(--fs-btn);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.cat__btn:hover { background: var(--c-brand-dark); }
+.cat__btn:active { transform: scale(0.97); }
+
+.cat__label { white-space: nowrap; }
+.cat__count {
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 已達標的類別 → 綠色 + 打勾 */
+.cat.is-done .cat__btn { background: var(--c-accent); }
+.cat.is-done .cat__btn:hover { background: #256330; }
+
+/* ---------- 進度條 ---------- */
+.bar {
+  height: 12px;
+  margin: 10px 4px 8px;
+  background: var(--c-surface-2);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--c-accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+/* ---------- 快捷列 ---------- */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 4px;
+}
+.quick__label {
+  font-size: var(--fs-note);
+  color: var(--c-ink-soft);
+}
+.quick__hint {
+  font-size: var(--fs-note);
+  color: var(--c-ink-soft);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip--quick {
+  border: 2px solid var(--c-brand);
+  background: var(--c-surface);
+  color: var(--c-brand-dark);
+  cursor: pointer;
+}
+.chip--quick:hover { background: var(--c-surface-2); }
+.chip--quick:active { transform: scale(0.95); }
+
+/* ==========================================================================
+   按鈕
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-primary);
+  min-width: var(--tap-min);
+  padding: 12px 22px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+.btn--primary {
+  background: var(--c-brand);
+  color: #fff;
+}
+.btn--primary:hover { background: var(--c-brand-dark); }
+
+.btn--soft {
+  background: var(--c-surface-2);
+  border-color: var(--c-line);
+  color: var(--c-ink);
+}
+.btn--soft:hover { background: var(--c-line); }
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--c-line);
+  color: var(--c-ink);
+}
+
+.btn--danger {
+  background: var(--c-warn);
+  color: #fff;
+}
+
+.btn--good {
+  background: var(--c-accent);
+  color: #fff;
+}
+
+.btn--step {
+  min-height: var(--tap-min);
+  min-width: 64px;
+  padding: 8px 14px;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  background: var(--c-surface);
+  border: 2px solid var(--c-line);
+  color: var(--c-ink);
+}
+.btn--step:hover { background: var(--c-surface-2); }
+.btn--step.is-on {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #fff;
+}
+
+.btn--block { width: 100%; }
+
+/* ==========================================================================
+   表單
+   ========================================================================== */
+.field { margin: 14px 0; }
+.field__label {
+  display: block;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--c-ink-soft);
+}
+.field__input {
+  width: 100%;
+  min-height: var(--tap-primary);
+  padding: 12px 16px;
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  font-size: var(--fs-body);
+}
+.field__input:focus-visible {
+  border-color: var(--c-focus);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+.switch__box {
+  width: 30px;
+  height: 30px;
+  accent-color: var(--c-brand);
+  flex-shrink: 0;
+}
+.switch__text { font-size: var(--fs-note); font-weight: 700; }
+
+/* ==========================================================================
+   Modal ＋ ★ 全域 z-index 分層（單一真相）
+   頂列 / 底部列 20 → Toast 50 → 一般彈窗 1000 → 二次確認彈窗 1100
+   （島嶼 = 1 → 島內 NPC(180) / 提醒框(200) 絕不穿透到彈窗）
+   ========================================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.modal[hidden] { display: none; }
+
+/* ★ 遮罩：在 modal(1000) 的堆疊上下文之內（z-index:0 → 面板仍可點擊，
+   整組 modal + 遮罩都高於島嶼(1)、頂列/底部列(20)） */
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(47, 42, 38, 0.55);
+}
+
+/* ★ 相容舊名：獨立全螢幕遮罩（未置於 .modal 內時）→ 與一般彈窗同層 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(47, 42, 38, 0.55);
+}
+
+/* ★ 二次確認彈窗（防呆確認 / 確定嗎？）→ 蓋在一般彈窗之上 */
+#confirm-modal,
+#dedupe-modal {
+  z-index: 1100;
+}
+
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 2px solid var(--c-line);
+  background: var(--c-surface-2);
+}
+.modal__title {
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.modal__close {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.modal__close:active { transform: scale(0.94); }
+
+/* ★ 彈窗內容區：長清單可滑動，但**不會帶動底層城市**
+   （底層 html/body 已被鎖成 overflow:hidden，這裡用 contain 再保險一次） */
+.modal__body {
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.modal__foot {
+  padding: 14px 16px;
+  border-top: 2px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--c-surface);
+}
+
+/* ==========================================================================
+   ★ 明信片預覽確認彈窗（先看成品 → 選排法 → 再分享／下載）
+   ========================================================================== */
+.postcard__preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface-2);
+}
+
+.postcard__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.postcard__modes .btn {
+  flex: 1 1 140px;
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.postcard__hint {
+  margin: 12px 0 0;
+  font-size: var(--fs-note);
+  line-height: 1.4;
+  color: var(--c-ink-soft);
+}
+
+/* ==========================================================================
+   記錄視窗
+   ========================================================================== */
+.rec-progress {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  margin-bottom: 12px;
+}
+
+.rec-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.rec-quick .btn { flex: 1 1 auto; }
+
+.rec-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--c-line);
+}
+.rec-group__title {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  color: var(--c-ink-soft);
+  margin-bottom: 8px;
+}
+
+.rec-target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rec-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.history__title {
+  font-size: var(--fs-note);
+  color: var(--c-ink-soft);
+  font-weight: 700;
+}
+.history__item {
+  font-size: var(--fs-note);
+  background: var(--c-surface-2);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  color: var(--c-ink-soft);
+}
+
+.empty {
+  font-size: var(--fs-note);
+  color: var(--c-ink-soft);
+  margin: 6px 0;
+}
+
+/* ==========================================================================
+   ★ 語音收音（慢速引擎）與 Step 2 語音填字
+   ========================================================================== */
+
+/* 收音中的即時文字預覽（讓長者知道系統還在聽） */
+.voice__preview {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--c-ink);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  min-height: 48px;
+  background: var(--c-surface-2);
+  border: 2px dashed var(--c-line);
+  border-radius: var(--radius);
+  word-break: break-word;
+}
+.voice__preview:empty { display: none; }
+
+/* Step 2 欄位旁的「🎤 用說的填」控制項 */
+.note__dictation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.note__dictation-btn {
+  min-height: var(--tap-primary);
+}
+.note__dictation-status {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  line-height: 1.6;
+  margin: 0;
+}
+.note__dictation-status[hidden] { display: none; }
+
+/* 空白輸入的溫和 inline 提示（不可靜默無反應） */
+.note__inline-hint {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-warn);
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+.note__inline-hint[hidden] { display: none; }
+
+/* ==========================================================================
+   防呆確認視窗（大字體）
+   ========================================================================== */
+.dedupe__text {
+  font-size: var(--fs-h3);
+  line-height: 1.7;
+  font-weight: 700;
+  white-space: pre-line;
+  margin-bottom: 16px;
+}
+.dedupe__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dedupe__actions .btn {
+  min-height: 68px;
+  font-size: var(--fs-h3);
+  white-space: normal;
+}
+
+/* ==========================================================================
+   獲得建築
+   ========================================================================== */
+.reward {
+  text-align: center;
+}
+.reward__icon {
+  font-size: 4.5rem;
+  line-height: 1;
+  animation: reward-pop 0.5s ease;
+}
+.reward__title {
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  margin: 8px 0;
+}
+.reward__text {
+  font-size: var(--fs-body);
+  color: var(--c-ink-soft);
+  white-space: pre-line;
+  margin-bottom: 16px;
+}
+
+@keyframes reward-pop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   ★ NPC 提醒氣泡（2.5D 島嶼疊層；覆寫 city.css 的直柱版）
+   · 緊湊「橫向單行膠囊」：今天還沒吃藥喔 不再變成直柱遮住中央建築
+   · bottom: calc(100% + 4px) → 貼在 NPC 頭頂正上方、水平置中
+   · ★ 長句安全：white-space: normal + overflow-wrap: anywhere
+     → 短句仍是單行膠囊，長句會在圓角框內自然折行（最多 2 行）
+   · max-width: min(230px, 78vw) → 左右邊界保護，375px 窄螢幕也不會切出畫面外
+   · --bubble-shift → 靠邊的朋友把氣泡往內推（保持左右邊界不切出螢幕）
+   · pointer-events: none → 永不攔截點擊
+   ========================================================================== */
+.friends .friend__bubble {
+  white-space: normal;
+  width: max-content;
+  max-width: min(230px, 78vw);
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.friends.iso-npcs .friend__bubble {
+  position: absolute; left: 50%; right: auto; top: auto; bottom: calc(100% + 4px);
+  transform: translateX(calc(-50% + var(--bubble-shift, 0px)));
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  width: max-content; max-width: min(230px, 78vw);
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 15px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   ★ 隱藏彩蛋：示範密碼輸入框（資料備份標題連點 3 次）
+   ========================================================================== */
+.demo-pass {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px dashed var(--c-brand);
+  border-radius: var(--radius);
+  background: var(--c-surface-2);
+}
+.demo-pass .field__label { margin-bottom: 6px; }
+.demo-pass .btn { margin-top: 10px; }
+
+/* ==========================================================================
+   ★ 本月打卡月曆 ＋ 連續天數（js/extras.js 渲染）
+   ========================================================================== */
+.checkin {
+  margin-bottom: 16px;
+}
+.checkin__title {
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.checkin__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.checkin__wd {
+  text-align: center;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-ink-soft);
+}
+.checkin__day {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.checkin__day.is-blank { background: transparent; }
+.checkin__day.is-today {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 1px;
+}
+.checkin__dot {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+.checkin__dot.is-gold { background: var(--c-gold); }
+
+/* ==========================================================================
+   ★ 加到手機桌面（js/extras.js）
+   ========================================================================== */
+.install {
+  margin-bottom: 12px;
+}
+.install__btn {
+  width: 100%;
+  min-height: var(--tap-primary);
+  border: 2px solid var(--c-brand);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-brand-dark);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+.install__btn:active { transform: scale(0.97); }
+.install__guide {
+  margin-top: 10px;
+  padding: 14px;
+  border: 2px dashed var(--c-brand);
+  border-radius: var(--radius);
+  background: var(--c-surface-2);
+}
+.install__guide p {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--c-ink);
+}
+.install__guide p + p { margin-top: 6px; }
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+/* ==========================================================================
+   Toast（做成頂列下方的「通知橫幅」，不要蓋住任何按鈕）
+   ========================================================================== */
+.toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--topbar-h, 130px) + 8px);   /* ★ 緊接在頂列下方（高度由 JS 量測） */
+  z-index: 50;                /* ★ 低於一般彈窗(1000)：開著視窗時不要蓋住視窗標題 */
+  max-width: none;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--c-ink);
+  color: #fff;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-2);
+  /* ★ 不可擋住底下的按鈕（長者手指粗，Toast 蓋住按鈕會按不到） */
+  pointer-events: none;
+}
+.toast[hidden] { display: none; }
+.toast.is-good { background: var(--c-accent); }
+.toast.is-bad  { background: var(--c-warn); }
+
+/* ==========================================================================
+   首次使用導覽（onboarding.js 動態建立的 Modal）
+   ========================================================================== */
+.onboard__card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 10px 6px 4px;
+  text-align: center;
+}
+.onboard__icon {
+  margin: 0;
+  font-size: 64px;
+  line-height: 1.1;
+}
+.onboard__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--c-ink);
+}
+.onboard__body {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--c-ink-soft);
+  white-space: pre-line;      /* ★ 讓換行真的換行 */
+  text-align: center;
+}
+.onboard__dots {
+  margin: 14px 0 0;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  text-align: center;
+}
+
+/* ==========================================================================
+   ★ 選擇合併（方案 B）：每一列 = 一組可合併的建築
+   ========================================================================== */
+.merge__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.merge__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface-2);
+}
+.merge__art {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  overflow: hidden;
+}
+.merge__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+.merge__emoji { font-size: 34px; line-height: 1; }
+.merge__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.merge__name {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.merge__preview {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-brand);
+}
+.merge__count {
+  font-size: var(--fs-note);
+  color: var(--c-ink-soft);
+}
+.merge__coin {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  color: var(--c-accent);
+}
+/* ★ 右側大按鈕：觸控目標 ≥ 48px 高 */
+.merge__btn {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: var(--fs-btn);
+  font-weight: 800;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .merge__row { flex-wrap: wrap; }
+  .merge__btn { width: 100%; }
+}

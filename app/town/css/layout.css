@@ -1,0 +1,193 @@
+/* ==========================================================================
+   layout.css — App Shell 版面
+   --------------------------------------------------------------------------
+   Mobile-first；桌機只是放大版（AGENTS.md §1.3）。
+   Phase 2.5：頂列瘦身回單排，主內容只留城市，底部固定三鍵拇指列。
+   ========================================================================== */
+
+/* ★ App Shell：剛好一屏，內容不可把頁面撐高（撐高 = 手機可拉動）
+   ★ 全幅無邊框（Full-bleed）：#app 不限寬、不置中 → 棋盤可貼齊螢幕左右邊緣 */
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--c-bg);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;   /* 防雙擊縮放 */
+  /* ★ 底部三鍵列（position: fixed）的高度 → 內容區不會被蓋住 */
+  padding-bottom: var(--thumbbar-h, 90px);
+}
+
+/* ---------- 開機畫面 ---------- */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--c-bg);
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.boot.is-hidden { opacity: 0; visibility: hidden; }
+
+.boot__card { text-align: center; padding: 32px 24px; }
+.boot__icon {
+  font-size: 4rem;
+  line-height: 1;
+  animation: boot-bounce 1.4s ease-in-out infinite;
+}
+.boot__title {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  margin: 12px 0 4px;
+}
+.boot__text {
+  font-size: var(--fs-body);
+  color: var(--c-ink-soft);
+  margin: 0;
+}
+
+@keyframes boot-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* ---------- 頂列（Phase 2.5：單排・極簡） ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--c-surface);
+  border-bottom: 2px solid var(--c-line);
+  padding: 8px 14px;
+  box-shadow: var(--shadow-1);
+}
+.topbar__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar__spacer { flex: 1 1 auto; }
+.topbar__date {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  white-space: nowrap;
+}
+.topbar__stat {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  background: var(--c-surface-2);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+/* 城市稱號 */
+.topbar__title {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  color: var(--c-milestone);
+  background: #fff6dd;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44vw;
+}
+.topbar__title[hidden] { display: none; }
+
+/* ==========================================================================
+   ★ 全域 z-index 分層（App Shell 層）
+   頂列 20 ／ 底部三鍵列 20 → Toast 50 → 一般彈窗 1000 → 二次確認 1100
+   （★ 底部列定義在 city.css 的 z-index:40 → 這裡以 body 選擇器統一為 20）
+   ========================================================================== */
+body .thumbbar { z-index: 20; }
+
+/* ---------- 主內容 ---------- */
+.main {
+  flex: 1 1 auto;
+  min-height: 0;              /* ★ 允許在 flex 容器內被壓縮（不被內容撐高） */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;           /* ★ 底層城市不可捲動 */
+  padding: 12px 0 0;          /* ★ 全幅無邊框：左右不內縮（棋盤貼齊視窗邊緣） */
+}
+
+/* ==========================================================================
+   ★ 全幅無邊框後的「內容內距」
+   --------------------------------------------------------------------------
+   棋盤與背景維持全幅（左右貼齊 0px → viewport 寬）；
+   只有「文字內容」保留 14px 內距，長者看起來才不會貼邊。
+   ========================================================================== */
+.city__head { padding: 0 14px; }
+
+/* ★ 城市標題（可點擊 → 幫城市取名字） */
+.city__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap-min);
+  padding: 4px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-ink);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.city__name:hover { background: var(--c-surface-2); }
+.city__name:active { transform: scale(0.96); }
+
+/* ★ 電腦寬螢幕：底部三鍵列「背景全幅、內容居中限寬」 */
+@media (min-width: 700px) {
+  .thumbbar { justify-content: center; gap: 14px; }
+  .thumbbar .thumb--side { min-width: 140px; }
+  .thumbbar .thumb--main { flex: 0 1 460px; }
+}
+
+/* ==========================================================================
+   ★ 朋友 NPC 獨立步道（#npc-walkway）
+   · 位於棋盤與底部三鍵列之間；高度精簡（58–66px），不搶棋盤空間
+   · z-index 15 → 高於棋盤（1）、低於頂列／底列（20）與彈窗（1000）
+   · overflow: visible → 橫向單行氣泡可自然浮在步道上方
+   ========================================================================== */
+.npc-walkway {
+  position: relative;
+  z-index: 15;
+  overflow: visible;
+  flex: 0 0 auto;
+  height: 66px;
+  margin: 0 14px;
+}
+/* ★ 極淡的暖石板＋虛線水平步道裝飾 */
+.npc-walkway::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 8px;
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(180, 101, 63, 0.07), rgba(180, 101, 63, 0.02));
+  border-top: 2px dashed rgba(180, 101, 63, 0.22);
+  pointer-events: none;
+}
+/* ★ 放置／搬家模式：平滑隱藏（visibility → 不造成島嶼高度跳動） */
+.npc-walkway.is-muted { visibility: hidden; pointer-events: none; }
+/* ★ 朋友名單 0 人 → 完全收合 */
+.npc-walkway.is-empty { display: none; }
+
+/* ---------- 說明文字 ---------- */
+.foot {
+  padding: 20px 14px 32px;
+  text-align: center;
+  color: var(--c-ink-soft);
+  font-size: var(--fs-note);
+}

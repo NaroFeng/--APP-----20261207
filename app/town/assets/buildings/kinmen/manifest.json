@@ -1,0 +1,49 @@
+{
+  "pack": "silver-life-city-buildings-kinmen",
+  "theme": "kinmen",
+  "resolution": "512x512",
+  "format": "PNG (RGBA, transparent background, bottom-aligned isometric tiles)",
+  "count": 24,
+  "categories": [
+    "medicine",
+    "water",
+    "vault",
+    "garden",
+    "social",
+    "wellness"
+  ],
+  "highlights_lv4": {
+    "medicine": "燕尾紅磚大醫館",
+    "water": "大風獅爺守護太湖水庫公園",
+    "vault": "砲台巴洛克洋樓金庫",
+    "garden": "金黃高粱太武山公園",
+    "social": "莒光樓風會客大茶樓",
+    "wellness": "陳景蘭洋樓風銀髮會館"
+  },
+  "files": [
+    "assets/buildings/medicine_lv1.png",
+    "assets/buildings/medicine_lv2.png",
+    "assets/buildings/medicine_lv3.png",
+    "assets/buildings/medicine_lv4.png",
+    "assets/buildings/water_lv1.png",
+    "assets/buildings/water_lv2.png",
+    "assets/buildings/water_lv3.png",
+    "assets/buildings/water_lv4.png",
+    "assets/buildings/vault_lv1.png",
+    "assets/buildings/vault_lv2.png",
+    "assets/buildings/vault_lv3.png",
+    "assets/buildings/vault_lv4.png",
+    "assets/buildings/garden_lv1.png",
+    "assets/buildings/garden_lv2.png",
+    "assets/buildings/garden_lv3.png",
+    "assets/buildings/garden_lv4.png",
+    "assets/buildings/social_lv1.png",
+    "assets/buildings/social_lv2.png",
+    "assets/buildings/social_lv3.png",
+    "assets/buildings/social_lv4.png",
+    "assets/buildings/wellness_lv1.png",
+    "assets/buildings/wellness_lv2.png",
+    "assets/buildings/wellness_lv3.png",
+    "assets/buildings/wellness_lv4.png"
+  ]
+}

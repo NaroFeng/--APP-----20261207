@@ -1,0 +1,179 @@
+/* ==========================================================================
+   backgrounds.css — 城市場景背景（螢幕空間底圖 ＋ 極淡時段濾鏡）
+   --------------------------------------------------------------------------
+   · .iso-backdrop 掛在 #board-wrap 最底層（.iso-camera 之外）
+     → 底圖完全不跟隨 2.5D 鏡頭的縮放／拖移，也不影響點擊命中。
+   · 時段濾鏡（.iso-backdrop::after）極淡柔光疊色 → 不搶建築的視覺焦點。
+   · paper 恆不套濾鏡（opacity: 0），只有 clouds / kinmen-sea 會依時段變化。
+   ========================================================================== */
+
+/* ===== ★ 螢幕空間底圖容器 ===== */
+.iso-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  /* 底圖載入前維持透明 → 不會閃白（沿用 body 的日夜漸層） */
+  background-color: transparent;
+}
+
+/* 雲海與海天遠景：海平線／雲海固定在下方（手機、桌機都穩固） */
+.iso-backdrop[data-bg="clouds"],
+.iso-backdrop[data-bg="kinmen-sea"] {
+  background-position: center bottom;
+}
+
+/* ===== ★ 極淡時段濾鏡層 ===== */
+.iso-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+  transition: opacity 0.4s ease, background 0.4s ease;
+}
+
+/* paper 恆不套濾鏡（永遠保持原色） */
+.iso-backdrop[data-bg="paper"]::after {
+  opacity: 0 !important;
+  background: transparent !important;
+}
+
+/* 晨：淡淡暖金 */
+body.time-morning .iso-backdrop[data-bg="clouds"]::after,
+body.time-morning .iso-backdrop[data-bg="kinmen-sea"]::after {
+  opacity: 1;
+  background: rgba(255, 240, 210, 0.14);
+}
+
+/* 晝：不上濾鏡（透明） */
+body.time-day .iso-backdrop[data-bg="clouds"]::after,
+body.time-day .iso-backdrop[data-bg="kinmen-sea"]::after {
+  opacity: 1;
+  background: transparent;
+}
+
+/* 晚：溫柔橘粉 */
+body.time-evening .iso-backdrop[data-bg="clouds"]::after,
+body.time-evening .iso-backdrop[data-bg="kinmen-sea"]::after {
+  opacity: 1;
+  background: rgba(245, 168, 120, 0.20);
+}
+
+/* 夜：極淡冷藍（不是全黑 → 仍看得清楚） */
+body.time-night .iso-backdrop[data-bg="clouds"]::after,
+body.time-night .iso-backdrop[data-bg="kinmen-sea"]::after {
+  opacity: 1;
+  background: rgba(38, 52, 82, 0.24);
+}
+
+/* ===== ★ 主題館「🖼️ 城市背景」區塊 ===== */
+.theme__section-title {
+  display: block;
+  margin: 22px 0 12px;
+  padding-top: 16px;
+  border-top: 2px solid var(--c-line);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  color: var(--c-ink);
+}
+
+.bg-card__preview {
+  margin-bottom: 10px;
+  padding: 6px;
+  background: var(--c-surface-2);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.bg-card__preview img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  object-position: center bottom;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--c-surface);
+}
+
+/* ===== 動效偏好：關閉濾鏡過渡 ===== */
+/* ==========================================================================
+   全幅一體化背景層（#app 全幅覆蓋 ＋ 無框融合版面 ＋ 適老對比保護）
+   -------------------------------------------------------------------------- */
+#app { position: relative; }
+
+/* 內容層置於底圖之上，背景保持透明以露出全幅底圖 */
+#app .main,
+#app .city {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* 頂部護字：極柔和漸層，無實心底色、無分隔硬線 */
+#app .topbar,
+body #app .topbar {
+  background: linear-gradient(180deg, rgba(252, 248, 242, 0.78) 0%, rgba(252, 248, 242, 0.36) 72%, transparent 100%);
+  border-bottom: none;
+  box-shadow: none;
+}
+
+/* 城鎮標題區塊：柔和護字、無硬線 */
+/* 頭部標題浮塊改透明：頂部僅留單一道平滑漸層，避免雙重漸層接縫 */
+#app .city__head,
+body #app .city__head {
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+/* 鄰居步道：完全融於背景下方 */
+#app .npc-walkway {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+#app .npc-walkway::before {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  opacity: 0;
+}
+
+/* 鄰居姓名：柔白膠囊底，放寬上限，5 個中文字完整顯示不出現省略號 */
+#app .friends.iso-npcs .friend__name {
+  max-width: 8em;
+  width: max-content;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  background: rgba(255, 252, 246, 0.78);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* 底部三鍵列：無實心底條、無頂線，鍵面以柔和陰影浮於統一背景上 */
+/* 提高選擇器特異度（body #app #thumbbar），确保覆蓋 css/city.css 的
+   border-top / box-shadow / 背景色，無論 CSS 載入順序皆不殘留底部陰影線 */
+#app .thumbbar,
+body #thumbbar,
+body #app #thumbbar {
+  background: transparent;
+  border-top: none;
+  box-shadow: none;
+}
+#app .thumbbar .thumb,
+body #thumbbar .thumb,
+body #app #thumbbar .thumb {
+  box-shadow: 0 4px 12px rgba(45, 36, 28, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-backdrop::after {
+    transition: none;
+  }
+}
