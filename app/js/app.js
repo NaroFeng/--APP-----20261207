@@ -2075,7 +2075,7 @@
     const label = $('#syncLabel');
     status.dataset.mode = sync.mode;
     if (sync.mode === 'server') label.textContent = '即時同步中（伺服器）';
-    else if (sync.mode === 'local') label.textContent = '離線同步';
+    else if (sync.mode === 'local') label.textContent = '純離線運作';
     else label.textContent = '連線中';
   }
 

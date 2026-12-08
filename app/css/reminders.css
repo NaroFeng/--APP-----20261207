@@ -280,3 +280,6 @@
 #tab-brain :is(.page-head, .brain-hud, .game-foot, .game-frame-head, .game-frame-foot) { flex-wrap: wrap; min-width: 0; }
 #tab-water :is(.glass-card, .water-hero, .water-action, .soft-btn, .primary-btn),
 #tab-brain :is(.game-frame, .game-foot, .soft-btn, .primary-btn) { max-width: 100%; box-sizing: border-box; white-space: normal; }
+
+/* 隱藏喝水／動腦「分享到家人群」殘留按鈕（保留 DOM，不破壞 app.js 綁定） */
+#shareWater, #shareScore { display: none !important; }
