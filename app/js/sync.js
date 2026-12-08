@@ -28,7 +28,8 @@
   }
 
   function LohasSync() {
-    this.mode = 'detecting';
+    /* 純離線模式：狀態一律留在本機，不連線後端 */
+    this.mode = 'local';
     this.state = null;
     this.seed = null;
     this.listeners = [];
@@ -37,7 +38,8 @@
     this.sseErrorTimer = null;
     this.lastAward = null;
     this.token = null;
-    this.apiBase = new URL('../api/', window.location.href);
+    this.apiBase = null;
+    this.offline = true;
   }
 
   LohasSync.prototype.setToken = function (token) {
@@ -51,81 +53,21 @@
   };
 
   LohasSync.prototype.init = async function () {
-    const remote = await this.tryBackend();
-    if (remote) {
-      this.mode = 'server';
-      this.state = root.LohasCore.normalize(remote);
-      this.connectSSE();
-    } else {
-      this.mode = 'local';
-      await this.initLocal();
-    }
+    /* 純離線模式：只載入本機資料 */
+    this.mode = 'local';
+    await this.initLocal();
     this.emit();
     return this.state;
   };
 
   LohasSync.prototype.tryBackend = async function () {
-    if (window.location.protocol === 'file:') return null;
-    const controller = new AbortController();
-    const timer = window.setTimeout(function () {
-      controller.abort();
-    }, 1800);
-    try {
-      const response = await fetch(new URL('state', this.apiBase), {
-        cache: 'no-store',
-        signal: controller.signal,
-        headers: this.authHeaders()
-      });
-      if (response.status === 401) {
-        this.unauthorized = true;
-        return null;
-      }
-      const type = response.headers.get('content-type') || '';
-      if (!response.ok || type.indexOf('json') < 0) return null;
-      const data = await response.json();
-      if (!data || !data.state || !Array.isArray(data.state.groups)) return null;
-      return data.state;
-    } catch (error) {
-      return null;
-    } finally {
-      window.clearTimeout(timer);
-    }
+    /* 純離線模式：永遠不會連線後端 */
+    return null;
   };
 
   LohasSync.prototype.connectSSE = function () {
-    const self = this;
-    let eventUrl;
-    try {
-      eventUrl = new URL('events', this.apiBase);
-      if (this.token) eventUrl.searchParams.set('token', this.token);
-      this.es = new EventSource(eventUrl);
-    } catch (error) {
-      this.fallbackToLocal();
-      return;
-    }
-    this.es.addEventListener('open', function () {
-      if (self.sseErrorTimer) {
-        window.clearTimeout(self.sseErrorTimer);
-        self.sseErrorTimer = null;
-      }
-    });
-    this.es.addEventListener('state', function (event) {
-      const data = safeParse(event.data);
-      if (!data || !data.state) return;
-      const incoming = root.LohasCore.normalize(data.state);
-      if (!self.state || incoming.revision >= self.state.revision) {
-        self.state = incoming;
-        self.emit();
-      }
-    });
-    this.es.addEventListener('error', function () {
-      if (self.sseErrorTimer) return;
-      self.sseErrorTimer = window.setTimeout(function () {
-        if (self.mode === 'server' && self.es && self.es.readyState === EventSource.CLOSED) {
-          self.fallbackToLocal();
-        }
-      }, 8000);
-    });
+    /* 純離線模式：不建立任何 EventSource */
+    this.es = null;
   };
 
   LohasSync.prototype.fallbackToLocal = function () {
@@ -141,7 +83,7 @@
   };
 
   LohasSync.prototype.initLocal = async function () {
-    this.seed = await this.loadSeed();
+    /* 先讀本機 localStorage；沒有資料才回退 seed.json，最後用內建預設資料 */
     let saved = null;
     try {
       saved = safeParse(window.localStorage.getItem(STORAGE_KEY));
@@ -151,6 +93,7 @@
     if (saved && Array.isArray(saved.groups)) {
       this.state = root.LohasCore.normalize(saved);
     } else {
+      this.seed = await this.loadSeed();
       this.state = root.LohasCore.normalize(root.LohasCore.clone(this.seed || root.LohasCore.defaultState()));
       this.persistLocal();
     }
@@ -246,87 +189,12 @@
   };
 
   LohasSync.prototype.request = async function (path, body) {
-    const response = await fetch(new URL(path, this.apiBase), {
-      method: 'POST',
-      headers: this.authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(body || {})
-    });
-    let data = null;
-    try {
-      data = await response.json();
-    } catch (error) {
-      data = null;
-    }
-    if (!response.ok) {
-      if (response.status === 404 || response.status >= 500) {
-        const networkError = new Error((data && data.error) || '伺服器暫時無法使用');
-        networkError.network = response.status >= 500;
-        throw networkError;
-      }
-      throw new Error((data && data.error) || '操作失敗');
-    }
-    if (!data || !data.state) throw new Error('伺服器回應格式不正確');
-    return data.state;
+    /* 純離線模式：不支援伺服器請求 */
+    throw new Error('離線模式：不支援伺服器請求');
   };
 
   LohasSync.prototype.dispatch = async function (action) {
-    if (this.mode === 'server') {
-      try {
-        let state;
-        if (action.type === 'message') {
-          state = await this.request('messages', {
-            groupId: action.groupId,
-            message: action.message,
-            actor: action.actor
-          });
-        } else if (action.type === 'group') {
-          state = await this.request('groups', {
-            name: action.name,
-            icon: action.icon,
-            members: action.members,
-            actor: action.actor
-          });
-        } else if (action.type === 'cardAction') {
-          state = await this.request('cards/' + encodeURIComponent(action.messageId) + '/action', {
-            action: action.action,
-            kind: action.kind,
-            actor: action.actor
-          });
-        } else if (action.type === 'sos') {
-          state = await this.request('sos', {
-            location: action.location,
-            actor: action.actor
-          });
-        } else if (action.type === 'sosResolve') {
-          state = await this.request('sos/resolve', { actor: action.actor });
-        } else if (action.type === 'water') {
-          if (action.op === 'settings') {
-            state = await this.request('water/settings', {
-              cup: action.cup,
-              cupName: action.cupName,
-              target: action.target
-            });
-          } else {
-            state = await this.request('water', { op: action.op, amount: action.amount });
-          }
-        } else if (action.type === 'coins') {
-          state = await this.request('coins', { amount: action.amount, reason: action.reason });
-        } else if (action.type === 'reset') {
-          state = await this.request('reset', {});
-        } else {
-          throw new Error('不支援的操作');
-        }
-        this.state = root.LohasCore.normalize(state);
-        this.emit();
-        return this.state;
-      } catch (error) {
-        if (error && error.network) {
-          this.fallbackToLocal();
-        } else {
-          throw error;
-        }
-      }
-    }
+    /* 純離線模式：所有動作直接在本機處理 */
     return this.dispatchLocal(action);
   };
 
@@ -349,9 +217,7 @@
   };
 
   LohasSync.prototype.reset = async function () {
-    if (this.mode === 'server') {
-      return this.dispatch({ type: 'reset' });
-    }
+    /* 純離線模式：重設時回到本機 seed.json 或內建預設資料 */
     this.seed = await this.loadSeed();
     return this.dispatchLocal({ type: 'reset' });
   };

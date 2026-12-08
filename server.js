@@ -31,7 +31,7 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const DB_PATH = path.join(DATA_DIR, 'lohas.db');
 const SEED_PATH = path.join(DATA_DIR, 'seed.json');
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 3456);
 const MAX_BODY_BYTES = 6 * 1024 * 1024;
 const DEFAULT_VILLAGE = '幸福里';
 
@@ -1663,10 +1663,7 @@ server.listen(PORT, function () {
   console.log('');
   console.log('  樂活在地通伺服器已啟動（SQLite）');
   console.log('  官網：      http://localhost:' + PORT + '/');
-  console.log('  展示台：    http://localhost:' + PORT + '/app/demo.html');
-  console.log('  長輩端：    http://localhost:' + PORT + '/app/?demo=elder');
-  console.log('  家人端：    http://localhost:' + PORT + '/app/?demo=family');
-  console.log('  里長端：    http://localhost:' + PORT + '/app/?demo=chief');
+  console.log('  APP 入口：  http://localhost:' + PORT + '/app/');
   console.log('');
 });
 

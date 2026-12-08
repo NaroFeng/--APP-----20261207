@@ -2414,32 +2414,8 @@
   /* ---------------- 登入 / 註冊 ---------------- */
 
   function apiFetch(path, options) {
-    const opts = options || {};
-    const headers = { Accept: 'application/json' };
-    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-    if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
-    const init = {
-      method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'),
-      headers: headers,
-      cache: 'no-store'
-    };
-    if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
-    return fetch(new URL('../api/' + path, window.location.href), init).then(function (response) {
-      return response
-        .json()
-        .catch(function () {
-          return null;
-        })
-        .then(function (data) {
-          if (!response.ok) {
-            const error = new Error((data && data.error) || '操作失敗，請稍後再試');
-            error.status = response.status;
-            error.authRequired = Boolean(data && data.authRequired);
-            throw error;
-          }
-          return data;
-        });
-    });
+    /* 純離線免登入模式：停用所有後端 API 呼叫（auth/* 等一律不送出） */
+    return Promise.reject(new Error('離線模式：伺服器連線已停用'));
   }
 
   function setAuthError(message) {
@@ -2589,12 +2565,7 @@
   }
 
   async function logout() {
-    const token = state.token;
-    if (token) {
-      apiFetch('auth/logout', { method: 'POST', token: token, body: {} }).catch(function () {
-        /* ignore */
-      });
-    }
+    /* 純離線免登入模式：沒有後端帳號可登出 */
     try {
       window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
     } catch (error) {
@@ -2610,8 +2581,9 @@
     state.groupId = null;
     S = null;
     if (state.tab !== 'chat') setTab('chat');
-    showAuthGate();
-    switchAuthTab('elder');
+    /* 離線模式沒有其他帳號，直接回到本機預設長輩畫面 */
+    hideAuthGate();
+    await startOfflineElder();
     toast('已登出');
   }
 
@@ -2763,75 +2735,48 @@
 
   /* ---------------- 啟動 ---------------- */
 
+  /* ---------------- 純離線免登入模式 ---------------- */
+
+  /* 本機預設長輩身分：不登入、不連線，直接進入長輩畫面 */
+  const OFFLINE_ELDER = {
+    id: 'local-elder',
+    displayName: '林阿公',
+    role: 'elder',
+    village: '幸福里',
+    pairingPin: '123456',
+    avatar: 'elder'
+  };
+
+  function readStoredFont() {
+    try {
+      return window.localStorage.getItem(Keys.font) || 'large';
+    } catch (error) {
+      return 'large';
+    }
+  }
+
+  async function startOfflineElder() {
+    state.user = Object.assign({}, OFFLINE_ELDER);
+    state.user.fontPref = readStoredFont();
+    state.token = null;
+    state.demo = false;
+    state.role = 'elder';
+    sync.setToken(null);
+    applyFont(state.user.fontPref, false);
+    setRole('elder', { updateUrl: false });
+    hideAuthGate();
+    await startApp({ showPin: false });
+  }
+
   async function boot() {
     loadRead();
     initFont();
     bindStatic();
     Game.init();
     setTab('chat');
-    document.body.classList.add('auth-locked');
-
-    const params = new URLSearchParams(window.location.search);
-    const demoRole = params.get('demo');
-
-    if (demoRole) {
-      let demoTried = false;
-      try {
-        const savedDemo = window.sessionStorage.getItem('lohas-demo-token-' + demoRole);
-        if (savedDemo) {
-          demoTried = true;
-          const me = await apiFetch('auth/me', { token: savedDemo });
-          await handleAuthSuccess({ token: savedDemo, user: me.user }, { demo: true });
-          return;
-        }
-      } catch (error) {
-        try {
-          window.sessionStorage.removeItem('lohas-demo-token-' + demoRole);
-        } catch (storageError) {
-          /* ignore */
-        }
-        if (demoTried) {
-          // 繼續往下用 demo 登入重新取得 token
-        }
-      }
-      try {
-        const data = await apiFetch('auth/demo', {
-          method: 'POST',
-          body: { role: demoRole }
-        });
-        await handleAuthSuccess(data, { demo: true });
-      } catch (error) {
-        showAuthGate();
-        setAuthError(error.message || 'Demo 登入失敗，請確認伺服器已啟動');
-      }
-      return;
-    }
-
-    let token = null;
-    try {
-      token = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-    } catch (error) {
-      token = null;
-    }
-    if (!token) {
-      showAuthGate();
-      return;
-    }
-
-    try {
-      const me = await apiFetch('auth/me', { token: token });
-      await handleAuthSuccess({ token: token, user: me.user }, {});
-    } catch (error) {
-      try {
-        window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-      } catch (storageError) {
-        /* ignore */
-      }
-      showAuthGate();
-      if (error.status !== 401) {
-        setAuthError('無法連線到伺服器，請確認 node server.js 已啟動');
-      }
-    }
+    /* 免登入：啟動時自動隱藏「開始使用」登入遮罩 */
+    hideAuthGate();
+    await startOfflineElder();
   }
 
   if (document.readyState === 'loading') {
