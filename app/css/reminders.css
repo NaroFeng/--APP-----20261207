@@ -1,12 +1,18 @@
 /* ==========================================================================
-   reminders.css — 提醒中心（#tab-chat）專屬樣式
-   作用域：所有規則皆以 .rm- 前綴或 #rmRoot / #tab-chat 限定，不影響既有 app.css。
+   reminders.css — 提醒中心（#tab-chat）專屬樣式｜Session D1
+   作用域：所有規則以 .rm- 前綴或 #rmRoot / #tab-chat 限定，不影響既有 app.css。
+   規格：字級全面改用 rem（配合 html[data-font="xlarge"] 全域放大同步）。
    風格：明亮溫暖、高對比、長者友善（按鈕 ≥ 52px、時間字級 ≥ 28px）。
    ========================================================================== */
 
+/* ---------- 0. 拆除左右雙欄：左欄隱藏 + 主區單欄置中 ---------- */
+.rail { display: none !important; }
+.app-layout { grid-template-columns: 1fr !important; }
+.app-layout > *:not(.rail) { width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; }
+#tab-water, #tab-brain, #tab-reminder, #tab-reminders { max-width: 780px; margin-left: auto; margin-right: auto; }
+
 /* ---------- 1. 捲動修復（最高優先）---------- */
-/* app.css 的 .chat-panel 固定視窗高度 + overflow:hidden 會讓 #rmRoot 無法滑動，
-   這裡強制改成可捲動的 block 容器。 */
+/* app.css 的 .chat-panel 固定視窗高度 + overflow:hidden 會讓 #rmRoot 無法滑動。 */
 #tab-chat.chat-panel:not([hidden]) {
   display: block !important;
   overflow-y: auto !important;
@@ -17,75 +23,149 @@
 #tab-chat.chat-panel:not([hidden]) * { box-sizing: border-box; }
 
 #rmRoot {
-  max-width: 720px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 16px 16px 120px;
+  padding: 1rem 1rem 7.5rem;
 }
 
-/* ---------- 2. 文字與基底 ---------- */
-.rm-root { font-size: 18px; line-height: 1.6; color: #3B2A18; }
-.rm-title { font-size: 30px; font-weight: 800; margin: 0; color: #7E542B; letter-spacing: .5px; }
-.rm-sub { font-size: 17px; color: #6B5844; margin: 4px 0 0; }
-.rm-sec-title { font-size: 22px; font-weight: 800; color: #7E542B; margin: 18px 0 10px; }
-.rm-status { font-size: 16px; color: #6B5844; min-height: 22px; margin: 8px 0 0; }
-.rm-empty { font-size: 18px; color: #6B5844; padding: 18px 4px; }
+/* ---------- 2. 文字與基底（全部 rem，跟隨全域字體縮放）---------- */
+.rm-root { font-size: 1.125rem; line-height: 1.6; color: #3B2A18; }
+.rm-title { font-size: 1.875rem; font-weight: 800; margin: 0; color: #7E542B; letter-spacing: .5px; }
+.rm-sub { font-size: 1.0625rem; color: #6B5844; margin: .25rem 0 0; }
+.rm-sec-title { font-size: 1.375rem; font-weight: 800; color: #7E542B; margin: 1.125rem 0 .625rem; }
+.rm-status { font-size: 1rem; color: #6B5844; min-height: 1.375rem; margin: .5rem 0 0; }
+.rm-empty { font-size: 1.125rem; color: #6B5844; padding: 1.125rem .25rem; }
 
-/* ---------- 3. 頂部列 ---------- */
-.rm-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.rm-head-txt { flex: 1 1 220px; min-width: 0; }
-.rm-btn-settings { min-height: 56px; font-size: 20px; white-space: nowrap; }
+/* ---------- 3. 超大即時時鐘＋國曆/農曆英雄卡 ---------- */
+.rm-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  background: linear-gradient(135deg, #FFFDF8 0%, #F7F3EC 55%, #FBEFD6 100%);
+  border: 3px solid #C99E3E;
+  border-radius: 22px;
+  padding: 1rem 1.125rem;
+  margin-bottom: .875rem;
+  box-shadow: 0 4px 14px rgba(126, 84, 43, .12);
+}
+.rm-hero-main { flex: 1 1 auto; min-width: 0; }
+.rm-greet { font-size: 1.375rem; font-weight: 800; color: #7E542B; margin: 0; }
+.rm-clock {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 2px;
+  color: #7E542B;
+  font-variant-numeric: tabular-nums;
+  margin: .125rem 0;
+}
+.rm-hero-date { font-size: 1.25rem; font-weight: 700; color: #3B2A18; margin: .25rem 0 0; }
+.rm-lunar { font-size: 1.125rem; font-weight: 700; color: #8C2118; margin: .125rem 0 0; }
+.rm-btn-settings { min-height: 3.5rem; font-size: 1.25rem; white-space: nowrap; flex: 0 0 auto; }
 
-/* ---------- 4. 今日進度卡片 ---------- */
-.rm-card { background: #FFFFFF; border: 2px solid #E3D6C2; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(126, 84, 43, .08); }
+/* ---------- 4. 今日雙格大摘要卡（提醒進度 + 喝水連動）---------- */
+.rm-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; margin-bottom: .875rem; }
+.rm-sum-card { margin-bottom: 0; display: flex; flex-direction: column; gap: .375rem; }
+.rm-sum-card .rm-prog-label { font-size: 1.25rem; }
+.rm-sum-card .rm-prog-pct { font-size: 1.375rem; }
+.rm-sum-val { font-size: 1.25rem; font-weight: 700; color: #3B2A18; margin: 0; }
+.rm-sum-val b { font-size: 1.875rem; color: #7E542B; }
+.rm-sum-card .rm-bar { height: 1rem; margin: .25rem 0; }
+.rm-sum-card .rm-next { padding: .5rem .625rem; gap: .5rem; }
+.rm-sum-card .rm-next-tag { font-size: .875rem; padding: .25rem .625rem; }
+.rm-sum-card .rm-next-txt { font-size: 1.125rem; }
+.rm-sum-tip { font-size: 1rem; font-weight: 700; color: #6B5844; margin: 0; }
+.rm-sum-water { cursor: pointer; border-color: #7DB6DC; background: #F4FBFF; }
+.rm-sum-water .rm-sum-val b { color: #1F6E96; }
+.rm-sum-water:active { transform: scale(.99); }
+.rm-sum-water:focus-visible { outline: 4px solid #C99E3E; outline-offset: 3px; }
+
+/* ---------- 5. 頂部大字快速新增條 ---------- */
+.rm-quickbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: .875rem; }
+.rm-quickbar-btn {
+  min-height: 3.75rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: .5rem .25rem;
+  border-radius: 16px;
+  border: 3px solid #7E542B;
+  background: #FFFFFF;
+  color: #7E542B;
+  cursor: pointer;
+  font-family: inherit;
+}
+.rm-quickbar-btn:active { transform: scale(.96); }
+.rm-quickbar-btn:focus-visible { outline: 4px solid #C99E3E; outline-offset: 3px; }
+
+/* ---------- 6. 時段分組標題 ---------- */
+.rm-period {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin: 1.125rem 0 .5rem;
+  padding: .375rem .75rem;
+  background: #FBEFD6;
+  border: 2px solid #C99E3E;
+  border-radius: 999px;
+}
+.rm-period-t { font-size: 1.375rem; font-weight: 800; color: #7E542B; }
+.rm-period-s { font-size: 1rem; font-weight: 700; color: #6B5844; }
+
+/* ---------- 7. 今日進度卡片 ---------- */
+.rm-card { background: #FFFFFF; border: 2px solid #E3D6C2; border-radius: 18px; padding: .875rem 1rem; margin-bottom: .875rem; box-shadow: 0 2px 8px rgba(126, 84, 43, .08); }
 .rm-card-progress { border-color: #C99E3E; background: #FFFDF8; }
-.rm-prog-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
-.rm-prog-label { font-size: 20px; font-weight: 700; color: #3B2A18; }
-.rm-prog-pct { font-size: 22px; font-weight: 800; color: #2E7D32; }
-.rm-bar { height: 16px; background: #EFE3CE; border: 1px solid #E0D2B8; border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
+.rm-prog-top { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; justify-content: space-between; }
+.rm-prog-label { font-size: 1.25rem; font-weight: 700; color: #3B2A18; }
+.rm-prog-pct { font-size: 1.375rem; font-weight: 800; color: #2E7D32; }
+.rm-bar { height: 1rem; background: #EFE3CE; border: 1px solid #E0D2B8; border-radius: 999px; overflow: hidden; margin: .625rem 0 .75rem; }
 .rm-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #C99E3E, #2E7D32); transition: width .3s ease; }
-.rm-next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #F7F3EC; border: 2px dashed #C99E3E; border-radius: 14px; padding: 12px 14px; }
-.rm-next-tag { font-size: 15px; font-weight: 800; color: #FFFFFF; background: #C99E3E; border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
-.rm-next-txt { font-size: 26px; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; word-break: break-word; }
+.rm-next { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; background: #F7F3EC; border: 2px dashed #C99E3E; border-radius: 14px; padding: .75rem .875rem; }
+.rm-next-tag { font-size: .9375rem; font-weight: 800; color: #FFFFFF; background: #C99E3E; border-radius: 999px; padding: .25rem .75rem; white-space: nowrap; }
+.rm-next-txt { font-size: 1.625rem; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; word-break: break-word; }
 
-/* ---------- 5. 提醒清單卡片 ---------- */
-.rm-item { padding: 14px 16px; }
-.rm-item-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rm-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; white-space: nowrap; }
-.rm-badge-ico { font-size: 20px; }
+/* ---------- 8. 提醒清單卡片 ---------- */
+.rm-item { padding: .875rem 1rem; }
+.rm-item-top { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; }
+.rm-badge { display: inline-flex; align-items: center; gap: .375rem; font-size: 1.0625rem; font-weight: 800; padding: .375rem .875rem; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; white-space: nowrap; }
+.rm-badge-ico { font-size: 1.25rem; }
 .rm-c-med { background: #FBEAE4; border-color: #D98B80; }
 .rm-c-water { background: #E1F1FB; border-color: #7DB6DC; }
 .rm-c-plan { background: #E8F4E8; border-color: #8EC39A; }
-.rm-time { font-size: 30px; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; margin-left: auto; line-height: 1.15; }
-.rm-item-title { font-size: 24px; font-weight: 700; margin: 10px 0 0; color: #2F2113; word-break: break-word; }
-.rm-item-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rm-time { font-size: 1.875rem; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; margin-left: auto; line-height: 1.15; }
+.rm-item-title { font-size: 1.5rem; font-weight: 700; margin: .625rem 0 0; color: #2F2113; word-break: break-word; }
+.rm-done-at { font-size: 1.125rem; font-weight: 800; color: #2E7D32; margin: .375rem 0 0; }
+.rm-item-acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem; }
 .rm-item.is-done { background: #F3FAF3; border-color: #9CCDA6; }
 .rm-item.is-done .rm-item-title { color: #5C6B57; text-decoration: line-through; }
-.rm-btn-done { width: 100%; min-height: 58px; margin-top: 12px; font-size: 22px; font-weight: 800; border-radius: 14px; border: 2px solid #2E7D32; background: #2E7D32; color: #FFFFFF; }
+.rm-btn-done { width: 100%; min-height: 3.625rem; margin-top: .75rem; font-size: 1.375rem; font-weight: 800; border-radius: 14px; border: 2px solid #2E7D32; background: #2E7D32; color: #FFFFFF; }
 .rm-btn-done[aria-pressed="true"] { background: #E6F4E6; color: #1B5E20; border-color: #2E7D32; }
 
-/* ---------- 6. 按鈕 ---------- */
-.rm-btn { min-height: 52px; padding: 10px 18px; font-size: 19px; font-weight: 700; border-radius: 14px; border: 2px solid #7E542B; background: #FFFFFF; color: #3B2A18; cursor: pointer; font-family: inherit; line-height: 1.3; }
+/* ---------- 9. 按鈕 ---------- */
+.rm-btn { min-height: 3.25rem; padding: .625rem 1.125rem; font-size: 1.1875rem; font-weight: 700; border-radius: 14px; border: 2px solid #7E542B; background: #FFFFFF; color: #3B2A18; cursor: pointer; font-family: inherit; line-height: 1.3; }
 .rm-btn:focus-visible { outline: 4px solid #C99E3E; outline-offset: 3px; }
 .rm-btn-primary { background: #7E542B; color: #FFFFFF; border-color: #6A4522; }
 .rm-btn-secondary { background: #C99E3E; color: #3B2A18; border-color: #B0852F; }
 .rm-btn-ghost { background: #FFFFFF; color: #7E542B; }
-.rm-btn-lg { width: 100%; min-height: 60px; font-size: 22px; }
-.rm-btn-mini { min-height: 44px; padding: 6px 12px; font-size: 16px; border-radius: 12px; background: #F3EBDB; border: 2px solid #D8C6A8; color: #5C421F; }
+.rm-btn-lg { width: 100%; min-height: 3.75rem; font-size: 1.375rem; }
+.rm-btn-mini { min-height: 2.75rem; padding: .375rem .75rem; font-size: 1rem; border-radius: 12px; background: #F3EBDB; border: 2px solid #D8C6A8; color: #5C421F; }
 .rm-btn-danger { background: #FBEAE4; border-color: #D98B80; color: #8C2118; }
 
-/* ---------- 7. 右下角浮動 ＋ 按鈕 ---------- */
+/* ---------- 10. 右下角浮動 ＋ 按鈕 ---------- */
 .rm-fab {
   position: fixed;
-  right: 20px;
-  bottom: calc(var(--nav-h, 76px) + 18px);
+  right: 1.25rem;
+  bottom: calc(var(--nav-h, 76px) + 1.125rem);
   z-index: 40;
-  width: 64px;
-  height: 64px;
+  width: 4rem;
+  height: 4rem;
   border-radius: 50%;
   border: 3px solid #FFFFFF;
   background: #C99E3E;
   color: #3B2A18;
-  font-size: 38px;
+  font-size: 2.375rem;
   font-weight: 800;
   line-height: 1;
   padding: 0;
@@ -100,46 +180,62 @@
 .rm-fab:active { transform: scale(.94); }
 .rm-fab:focus-visible { outline: 4px solid #7E542B; outline-offset: 3px; }
 
-/* ---------- 8. 彈窗（新增提醒 / 設定）---------- */
-.rm-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+/* ---------- 11. 彈窗（新增提醒 / 設定）---------- */
+.rm-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .62); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 60; }
 .rm-mask[hidden] { display: none; }
-.rm-modal { background: #FFFFFF; border: 3px solid #C99E3E; border-radius: 22px; padding: 20px; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; box-shadow: 0 10px 30px rgba(50, 34, 12, .28); }
-.rm-modal-title { font-size: 28px; font-weight: 800; color: #7E542B; margin: 0 0 6px; }
-.rm-quick { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
-.rm-quick-btn { min-height: 56px; font-size: 20px; font-weight: 700; padding: 8px 16px; border-radius: 14px; border: 2px solid #C9B79A; background: #F7F3EC; color: #3B2A18; cursor: pointer; font-family: inherit; }
+.rm-modal { background: #FFFFFF; border: 3px solid #C99E3E; border-radius: 22px; padding: 1.25rem; width: 100%; max-width: 35rem; max-height: 88vh; overflow: auto; box-shadow: 0 10px 30px rgba(50, 34, 12, .28); }
+.rm-modal-title { font-size: 1.75rem; font-weight: 800; color: #7E542B; margin: 0 0 .375rem; }
+.rm-quick { display: flex; flex-wrap: wrap; gap: .625rem; margin: .75rem 0 .25rem; }
+.rm-quick-btn { min-height: 3.5rem; font-size: 1.25rem; font-weight: 700; padding: .5rem 1rem; border-radius: 14px; border: 2px solid #C9B79A; background: #F7F3EC; color: #3B2A18; cursor: pointer; font-family: inherit; }
 .rm-quick-btn.is-on { background: #7E542B; color: #FFFFFF; border-color: #6A4522; }
-.rm-field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
-.rm-label { font-size: 18px; font-weight: 700; color: #5C421F; }
-.rm-input { font-size: 22px; min-height: 56px; padding: 10px 14px; border: 2px solid #C9B79A; border-radius: 12px; background: #FFFFFF; color: #2F2113; font-family: inherit; width: 100%; }
-.rm-input-time { font-size: 28px; min-height: 64px; font-variant-numeric: tabular-nums; }
-.rm-modal-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-.rm-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #EFE3CE; }
-.rm-opt-name { font-size: 21px; font-weight: 700; color: #3B2A18; }
-.rm-switch { min-width: 100px; min-height: 52px; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.rm-field { display: flex; flex-direction: column; gap: .375rem; margin-top: .875rem; }
+.rm-label { font-size: 1.125rem; font-weight: 700; color: #5C421F; }
+.rm-input { font-size: 1.375rem; min-height: 3.5rem; padding: .625rem .875rem; border: 2px solid #C9B79A; border-radius: 12px; background: #FFFFFF; color: #2F2113; font-family: inherit; width: 100%; }
+.rm-input-time { font-size: 1.75rem; min-height: 4rem; font-variant-numeric: tabular-nums; }
+.rm-modal-acts { display: flex; flex-direction: column; gap: .625rem; margin-top: 1.25rem; }
+.rm-opt { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .875rem 0; border-bottom: 1px solid #EFE3CE; }
+.rm-opt-name { font-size: 1.3125rem; font-weight: 700; color: #3B2A18; }
+.rm-switch { min-width: 6.25rem; min-height: 3.25rem; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; font-size: 1.25rem; font-weight: 800; cursor: pointer; font-family: inherit; }
 .rm-switch[aria-checked="true"] { background: #2E7D32; border-color: #256428; color: #FFFFFF; }
 
-/* ---------- 9. 倒數小提示（Toast）---------- */
-.rm-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 76px) + 26px); background: #3B2A18; color: #FFF8EA; font-size: 20px; font-weight: 700; padding: 12px 20px; border-radius: 999px; z-index: 55; max-width: 88vw; text-align: center; box-shadow: 0 6px 18px rgba(50, 34, 12, .3); }
+/* ---------- 12. 防二次用藥：高對比取消確認視窗 ---------- */
+.rm-confirm { border-color: #8C2118; }
+.rm-confirm .rm-modal-title { color: #8C2118; }
+.rm-cfm-text { font-size: 1.25rem; font-weight: 700; line-height: 1.7; color: #3B2A18; margin: .5rem 0 0; }
+.rm-confirm .rm-btn-lg { min-height: 3.75rem; font-size: 1.375rem; }
+
+/* ---------- 13. 倒數小提示（Toast）---------- */
+.rm-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 76px) + 1.625rem); background: #3B2A18; color: #FFF8EA; font-size: 1.25rem; font-weight: 700; padding: .75rem 1.25rem; border-radius: 999px; z-index: 55; max-width: 88vw; text-align: center; box-shadow: 0 6px 18px rgba(50, 34, 12, .3); }
 .rm-toast[hidden] { display: none; }
 
-/* ---------- 10. 到期提醒大卡片 ---------- */
-.rm-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .74); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
+/* ---------- 14. 到期提醒大卡片 ---------- */
+.rm-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .74); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 70; }
 .rm-overlay[hidden] { display: none; }
-.rm-alert { background: #FFFFFF; border: 6px solid #C99E3E; border-radius: 22px; padding: 22px; max-width: 640px; width: 100%; text-align: center; }
-.rm-alert h2 { font-size: 34px; margin: 0 0 8px; color: #8C2118; line-height: 1.25; word-break: break-word; }
-.rm-alert-time { font-size: 24px; font-weight: 700; color: #3B2A18; margin: 0; }
-.rm-alert-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
-.rm-alert-btns .rm-btn { min-height: 66px; font-size: 22px; min-width: 160px; }
+.rm-alert { background: #FFFFFF; border: 6px solid #C99E3E; border-radius: 22px; padding: 1.375rem; max-width: 40rem; width: 100%; text-align: center; }
+.rm-alert h2 { font-size: 2.125rem; margin: 0 0 .5rem; color: #8C2118; line-height: 1.25; word-break: break-word; }
+.rm-alert-time { font-size: 1.5rem; font-weight: 700; color: #3B2A18; margin: 0; }
+.rm-alert-btns { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.25rem; }
+.rm-alert-btns .rm-btn { min-height: 4.125rem; font-size: 1.375rem; min-width: 10rem; }
 
-/* ---------- 11. 緊急撥號 ---------- */
-.rm-dial { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .80); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+/* ---------- 15. 緊急撥號 ---------- */
+.rm-dial { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .80); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 80; }
 .rm-dial[hidden] { display: none; }
-.rm-dial-card { background: #FFFFFF; border-radius: 20px; padding: 20px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
-.rm-dial-card h2 { font-size: 28px; margin: 0 0 12px; color: #8C2118; }
-.rm-call { display: block; text-align: center; text-decoration: none; color: #FFFFFF; font-size: 25px; font-weight: 700; padding: 18px; border-radius: 14px; margin-bottom: 10px; background: #7E542B; }
+.rm-dial-card { background: #FFFFFF; border-radius: 20px; padding: 1.25rem; max-width: 40rem; width: 100%; max-height: 92vh; overflow: auto; }
+.rm-dial-card h2 { font-size: 1.75rem; margin: 0 0 .75rem; color: #8C2118; }
+.rm-dial-h3 { font-size: 1.25rem; margin: 1rem 0 .5rem; color: #7E542B; }
+.rm-call { display: block; text-align: center; text-decoration: none; color: #FFFFFF; font-size: 1.5625rem; font-weight: 700; padding: 1.125rem; border-radius: 14px; margin-bottom: .625rem; background: #7E542B; }
 .rm-call-119 { background: #B23A2F; }
 .rm-call-110 { background: #3C5A80; }
-.rm-contact { border: 2px solid #C9B79A; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.rm-contact .rm-input { flex: 1 1 130px; width: auto; }
-.rm-dial-foot { margin-top: 14px; display: flex; justify-content: flex-end; }
-.rm-goto-btn { display: block; width: 100%; max-width: 460px; margin: 12px auto; font-size: 19px; font-weight: 700; min-height: 58px; border-radius: 12px; border: 2px solid #7E542B; background: #FFFFFF; color: #7E542B; cursor: pointer; font-family: inherit; }
+.rm-contact { border: 2px solid #C9B79A; border-radius: 12px; padding: .625rem; margin-bottom: .625rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.rm-contact .rm-input { flex: 1 1 8rem; width: auto; }
+.rm-dial-foot { margin-top: .875rem; display: flex; justify-content: flex-end; }
+.rm-goto-btn { display: block; width: 100%; max-width: 28.75rem; margin: .75rem auto; font-size: 1.1875rem; font-weight: 700; min-height: 3.625rem; border-radius: 12px; border: 2px solid #7E542B; background: #FFFFFF; color: #7E542B; cursor: pointer; font-family: inherit; }
+.rm-sos { position: fixed !important; left: 1rem; bottom: calc(var(--nav-h, 76px) + 1.125rem); z-index: 45; }
+
+/* ---------- 16. 窄螢幕（平板／手機）---------- */
+@media (max-width: 560px) {
+  .rm-sum { grid-template-columns: 1fr; }
+  .rm-quickbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rm-clock { font-size: 3.25rem; }
+  .rm-hero { flex-wrap: wrap; }
+}
