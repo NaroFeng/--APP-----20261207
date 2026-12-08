@@ -241,36 +241,14 @@
   const videoFallback = $("#videoFallback");
   let videoChecked = false;
 
-  async function initVideo() {
+  function initVideo() {
     if (!video || !videoFallback || videoChecked) return;
     videoChecked = true;
-    const src = "./assets/video/intro.mp4";
-
-    try {
-      const response = await fetch(src, { method: "HEAD", cache: "no-store" });
-      if (!response.ok) return; // keep the designed fallback
-
-      video.hidden = false;
-      video.src = src;
-      video.addEventListener(
-        "loadeddata",
-        () => {
-          videoFallback.classList.add("is-hidden");
-        },
-        { once: true }
-      );
-      video.addEventListener(
-        "error",
-        () => {
-          video.hidden = true;
-          videoFallback.classList.remove("is-hidden");
-        },
-        { once: true }
-      );
-      video.load();
-    } catch (error) {
-      // Offline preview or file:// – the designed fallback stays visible.
-    }
+    // 影片素材未隨包提供（assets/video/ 已移除）：
+    // 固定保留靜態海報封面，不再發出任何會 404 的影片請求。
+    video.hidden = true;
+    video.removeAttribute("src");
+    videoFallback.classList.remove("is-hidden");
   }
 
   initVideo();

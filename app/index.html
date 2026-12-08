@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4F1EA" />
+  <meta name="theme-color" content="#7E542B" />
   <meta name="description" content="樂活在地通：為高齡長輩設計的通訊、喝水與動腦關懷 App。" />
   <title>樂活在地通｜聊天 · 喝水 · 動腦</title>
   <link
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2315803D'/%3E%3Cpath d='M17 41c10-3 16-10 18-23 8 4 12 10 12 18 0 8-6 14-14 14-7 0-12-4-16-9Z' fill='%23FEF3C7'/%3E%3C/svg%3E"
   />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="./css/app.css" />
   <link rel="stylesheet" href="./css/reminders.css" />
 </head>
@@ -677,5 +679,12 @@
   <script src="./js/sync.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/reminders.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
