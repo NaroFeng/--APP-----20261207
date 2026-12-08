@@ -2568,7 +2568,7 @@ h4 {
 .device-stage {
   position: relative;
   width: 100%;
-  padding: 12px 0 24px;
+  padding: 12px 0 64px;
   isolation: isolate;
 }
 
@@ -2603,12 +2603,15 @@ h4 {
   position: relative;
   z-index: 2;
   width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
   padding: 10px;
   border-radius: 24px;
   background: linear-gradient(160deg, #2b2f35, #0c0e11 52%, #1c2026);
   box-shadow:
     0 46px 90px -46px rgba(12, 15, 20, 0.75),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: max-width 0.28s ease;
 }
 
 .device-bar {
@@ -2677,9 +2680,7 @@ h4 {
   overflow: hidden;
   border-radius: 15px;
   aspect-ratio: 16 / 10;
-  background:
-    radial-gradient(circle at 30% 12%, rgba(21, 128, 61, 0.16), transparent 55%),
-    #0a0f16;
+  background: #F7F3EC;
 }
 
 .device-screen img {
@@ -2695,48 +2696,46 @@ h4 {
   transform: scale(1.012);
 }
 
-.mini-phone {
-  position: absolute;
-  left: -5%;
-  bottom: -4px;
-  z-index: 4;
-  width: 132px;
-  aspect-ratio: 390 / 844;
-  padding: 6px;
-  border-radius: 26px;
-  background: linear-gradient(160deg, #2b2f35, #0c0e11 55%, #1c2026);
-  box-shadow: 0 30px 52px -26px rgba(12, 15, 20, 0.8);
-  transform: rotate(-5deg);
+/* ---------- device orientation: portrait / landscape ---------- */
+
+.device.is-portrait {
+  max-width: 340px;
+  width: 100%;
 }
 
-.mini-phone img {
+.device.is-portrait .device-screen {
+  aspect-ratio: 9 / 18.5;
+  max-height: 620px;
+}
+
+.device.is-portrait .device-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.device.is-landscape {
+  max-width: 100%;
+  width: 100%;
+}
+
+.device.is-landscape .device-screen {
+  aspect-ratio: 16 / 10;
+}
+
+.device.is-landscape .device-screen img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  border-radius: 21px;
-}
-
-.mini-phone-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -13px;
-  transform: translateX(-50%);
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--green);
-  color: #fff;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  box-shadow: 0 8px 18px -10px rgba(21, 128, 61, 0.8);
+  display: block;
 }
 
 .live-chip {
   position: absolute;
-  top: 7%;
-  right: -4%;
+  bottom: 2px;
+  right: 3%;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -3370,12 +3369,8 @@ h4 {
 }
 
 @media (max-width: 900px) {
-  .mini-phone {
-    display: none;
-  }
-
   .live-chip {
-    top: 0;
+    bottom: 0;
     right: 0;
   }
 

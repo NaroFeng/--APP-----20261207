@@ -28,9 +28,21 @@
 
   const heroShot = $("#heroShot");
   const heroScreen = $("#heroScreen");
+  const heroDevice = $(".device");
   const shotButtons = $$(".shot-btn[data-shot]");
   let currentShot = "main";
   let switchTimer = null;
+
+  /* auto switch the hero frame ratio by the screenshot natural aspect ratio */
+  function applyDeviceOrientation(image) {
+    if (!heroDevice || !image) return;
+    const width = image.naturalWidth || 0;
+    const height = image.naturalHeight || 0;
+    if (!width || !height) return;
+    const portrait = height > width;
+    heroDevice.classList.toggle("is-portrait", portrait);
+    heroDevice.classList.toggle("is-landscape", !portrait);
+  }
 
   function setShot(key, sourceButton) {
     const shot = SHOTS[key];
@@ -53,6 +65,7 @@
       committed = true;
       heroShot.src = shot.src;
       heroShot.alt = shot.alt;
+      applyDeviceOrientation(loader);
       window.clearTimeout(switchTimer);
       switchTimer = window.setTimeout(() => heroScreen.classList.remove("is-switching"), 80);
       loader.onload = null;
@@ -68,6 +81,29 @@
   shotButtons.forEach((button) => {
     button.addEventListener("click", () => setShot(button.dataset.shot, button));
   });
+
+  /* initial orientation: portrait / landscape frame on first paint */
+  function initHeroOrientation() {
+    if (!heroShot || !heroDevice) return;
+
+    heroShot.addEventListener("load", () => applyDeviceOrientation(heroShot));
+
+    if (!heroShot.getAttribute("src") && SHOTS[currentShot]) {
+      heroShot.src = SHOTS[currentShot].src;
+    }
+
+    if (heroShot.complete && heroShot.naturalWidth > 0) {
+      applyDeviceOrientation(heroShot);
+      return;
+    }
+
+    const probe = new Image();
+    probe.onload = () => applyDeviceOrientation(probe);
+    probe.onerror = () => {};
+    probe.src = SHOTS[currentShot].src;
+  }
+
+  initHeroOrientation();
 
   const warmShots = () => {
     Object.keys(SHOTS).forEach((key) => {
