@@ -39,6 +39,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.pathname.includes('/town/')) return;
   if (url.origin !== self.location.origin) return;
 
   // Network-First：優先取最新資源，失敗時回退快取（離線可用）。

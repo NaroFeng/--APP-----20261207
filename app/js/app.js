@@ -511,17 +511,20 @@
   /* ---------------- 分頁 ---------------- */
 
   function setTab(tab) {
-    if (['chat', 'water', 'brain'].indexOf(tab) < 0) tab = 'chat';
+    if (['chat', 'water', 'brain', 'town'].indexOf(tab) < 0) tab = 'chat';
     state.tab = tab;
     $$('.nav-btn').forEach(function (btn) {
       const active = btn.dataset.tab === tab;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    ['chat', 'water', 'brain'].forEach(function (name) {
+    ['chat', 'water', 'brain', 'town'].forEach(function (name) {
       const panel = $('#tab-' + name);
       if (panel) panel.hidden = name !== tab;
     });
+    if (tab === 'town') {
+      try { var f = $('#townFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'lohas-sync-ping' }, window.location.origin); } catch (e) {}
+    }
     if (tab === 'brain') Game.resumeIfNeeded();
     else Game.pauseForTab();
     if (tab === 'water') renderWater();

@@ -283,3 +283,11 @@
 
 /* 隱藏喝水／動腦「分享到家人群」殘留按鈕（保留 DOM，不破壞 app.js 綁定） */
 #shareWater, #shareScore { display: none !important; }
+
+/* ---- 第 4 頁籤「小鎮」：iframe 嵌入 ./town/index.html，與主 App 外框分離 ---- */
+#tab-town.town-panel:not([hidden]) { display: flex !important; flex-direction: column; padding: 0 !important; overflow: hidden !important; height: 100%; max-width: 100% !important; }
+#tab-town.town-panel[hidden] { display: none !important; }
+#townFrame { width: 100%; flex: 1 1 auto; height: 100%; min-height: calc(100dvh - var(--topbar-h, 64px) - var(--nav-h, 76px)); border: 0; display: block; background: #F7F3EC; }
+
+/* 390px 寬度：4 顆導覽按鈕均分、不換行、不水平溢出 */
+.bottom-nav .nav-btn { min-width: 0; flex: 1 1 0; padding-inline: 0.25rem; }
