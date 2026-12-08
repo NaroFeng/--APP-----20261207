@@ -114,7 +114,7 @@
 
   /* ---------------- active nav section ---------------- */
 
-  const sections = ["roles"]
+  const sections = ["video"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -132,6 +132,46 @@
     );
     sections.forEach((section) => sectionObserver.observe(section));
   }
+
+  /* ---------------- product film ---------------- */
+
+  const introVideo = $("#introVideo");
+  const videoFallback = $("#videoFallback");
+
+  function initVideo() {
+    if (!introVideo || !videoFallback) return;
+
+    const showVideo = () => {
+      introVideo.hidden = false;
+      introVideo.style.display = "block";
+      videoFallback.hidden = true;
+      videoFallback.style.display = "none";
+    };
+
+    const showPoster = () => {
+      introVideo.hidden = true;
+      introVideo.style.display = "none";
+      videoFallback.hidden = false;
+      videoFallback.style.display = "";
+    };
+
+    // 預設顯示海報封面；確認 ./assets/video/intro.mp4 存在且可播放後才切換為播放器。
+    showPoster();
+
+    introVideo.addEventListener("loadedmetadata", showVideo, { once: true });
+    introVideo.addEventListener("canplay", showVideo, { once: true });
+    introVideo.addEventListener("error", showPoster, { once: true });
+
+    try {
+      introVideo.preload = "metadata";
+      introVideo.src = "./assets/video/intro.mp4";
+      introVideo.load();
+    } catch (error) {
+      showPoster();
+    }
+  }
+
+  initVideo();
 
   /* ---------------- GSAP motion ---------------- */
 
