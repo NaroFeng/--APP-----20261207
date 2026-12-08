@@ -1,0 +1,37 @@
+樂活在地通 PWA — 交接包
+========================
+
+1. 解壓縮
+   把整個 zip 解壓縮到任意資料夾（建議路徑不要有空白比較保險）。
+
+2. 環境需求
+   - Node.js 22.5 以上（建議 24 LTS）
+   - 不需要 npm install，專案零外部套件
+
+3. 啟動
+   在解壓後的資料夾開啟 PowerShell，執行：
+       node server.js
+
+   看到啟動訊息後，用瀏覽器開：
+       http://localhost:3000/          （長輩端）
+       http://localhost:3000/admin.html（後台）
+
+   要換連接埠：
+       $env:PORT = 8080 ; node server.js
+
+4. 要改哪裡
+   - server.js          後端：靜態檔案、REST API、SQLite（data/lohas.db 會自動建立）
+   - public/            前端（elder.html 長輩端、admin.html 後台、css/js）
+   - app/               新版前後端程式（core.js、main.js 等）
+   - data/seed.json     示範資料母本
+   - landing/           行銷 / Landing Page
+   - legacy/            舊版單檔備份（伺服器不會用到）
+
+5. 這個壓縮包刻意不含
+   - .git 版本紀錄（想保留版本歷史的話，改用 Git 分享比較好）
+   - data/lohas.db、*.db-shm、*.db-wal（本機執行中的資料庫，會自動重建）
+   - 舊的 zip 檔與「大家的作品」文字檔
+
+6. 提醒
+   - data/db.json、data/seed.json 內可能含測試用的帳號／資料，正式上線前記得清掉。
+   - 若要用 Git 協作（推薦），把專案推到 GitHub 再邀請組員，會比 LINE 傳 zip 好維護。

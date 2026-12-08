@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>樂活在地通｜雙視窗同步展示台</title>
+  <style>
+    :root {
+      --bg: #f3efe4;
+      --paper: #fffdf7;
+      --ink: #111827;
+      --muted: #5b6472;
+      --green: #15803d;
+      --green-dark: #166534;
+      --orange: #c2410c;
+      --line: #ddd6c8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(21, 128, 61, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 2%, rgba(194, 65, 12, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    }
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      background: rgba(255, 253, 247, 0.95);
+      border-bottom: 2px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .stage-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .stage-title .mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--green);
+      font-size: 22px;
+    }
+    .stage-title h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+    }
+    .stage-title p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stage-btn {
+      min-height: 48px;
+      padding: 0 16px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+    }
+    .stage-btn:hover { border-color: var(--green); }
+    .stage-btn:active { transform: scale(0.98); }
+    .stage-btn.reset {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .stage-btn.home {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .stage-btn:focus-visible,
+    iframe:focus-visible {
+      outline: 4px solid #f59e0b;
+      outline-offset: 3px;
+    }
+    .stage-note {
+      flex: 1 1 100%;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .phones {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      padding: 26px 18px 44px;
+    }
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(430px, 100%);
+    }
+    .phone-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .phone-label strong {
+      font-size: 17px;
+      letter-spacing: 0.02em;
+    }
+    .phone-label span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e8f5ec;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .phone-col.right .phone-label span {
+      background: #fff1e8;
+      color: #9a3412;
+    }
+    .phone-frame {
+      position: relative;
+      padding: 12px;
+      border: 3px solid #1f2937;
+      border-radius: 34px;
+      background: #111827;
+      box-shadow: 0 30px 60px -30px rgba(17, 24, 39, 0.55);
+    }
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      width: 74px;
+      height: 7px;
+      border-radius: 999px;
+      background: #374151;
+      transform: translateX(-50%);
+    }
+    .phone-frame iframe {
+      display: block;
+      width: 100%;
+      height: min(820px, 78vh);
+      min-height: 560px;
+      border: 0;
+      border-radius: 24px;
+      background: var(--paper);
+    }
+    .role-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 0 4px;
+    }
+    .role-row button {
+      min-height: 46px;
+      border: 2px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .role-row button[aria-pressed="true"] {
+      border-color: var(--orange);
+      background: #fff1e8;
+      color: #9a3412;
+    }
+    .sync-hint {
+      flex: 1 1 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      border: 2px dashed #cbd5c0;
+      border-radius: 16px;
+      background: rgba(255, 253, 247, 0.75);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.7;
+      text-align: center;
+    }
+    @media (max-width: 960px) {
+      .phones { gap: 20px; }
+      .phone-frame iframe { height: 74vh; min-height: 520px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="stage-head">
+    <div class="stage-title">
+      <span class="mark" aria-hidden="true">🌿</span>
+      <div>
+        <h1>樂活在地通 · 雙視窗同步展示台</h1>
+        <p>左邊是長輩，右邊是家人；兩邊即時同步。</p>
+      </div>
+    </div>
+    <div class="stage-actions">
+      <button type="button" class="stage-btn reset" id="resetDemo">🔄 一鍵重設 Demo</button>
+      <a class="stage-btn home" href="../index.html">⬅️ 返回產品官網</a>
+    </div>
+    <p class="stage-note">小提醒：兩邊操作同一個資料來源。建立群組、送出提醒卡、按求助或喝水達標，都會即時出現在另一邊。</p>
+  </header>
+
+  <div class="phones">
+    <div class="phone-col">
+      <div class="phone-label">
+        <strong>👵 長輩端</strong>
+        <span>林阿公</span>
+      </div>
+      <div class="phone-frame">
+        <iframe id="elderFrame" title="長輩端 App" src="./?demo=elder"></iframe>
+      </div>
+    </div>
+
+    <div class="phone-col right">
+      <div class="phone-label">
+        <strong>👨‍👩‍👧 家人／里長端</strong>
+        <span id="rightRoleLabel">佳儒</span>
+      </div>
+      <div class="phone-frame">
+        <iframe id="familyFrame" title="家人端 App" src="./?demo=family"></iframe>
+      </div>
+      <div class="role-row" role="group" aria-label="右側身分切換">
+        <button type="button" data-role="elder" aria-pressed="false">👵 長輩</button>
+        <button type="button" data-role="family" aria-pressed="true">👨‍👩‍👧 家人</button>
+        <button type="button" data-role="chief" aria-pressed="false">📢 里長</button>
+      </div>
+    </div>
+
+    <p class="sync-hint">
+      🔄 一鍵重設會清空所有訊息並回到種子資料。若以靜態方式開啟（沒有 Node 伺服器），系統會自動改用同瀏覽器分頁同步，功能照樣可以示範。
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var familyFrame = document.getElementById('familyFrame');
+      var rightRoleLabel = document.getElementById('rightRoleLabel');
+      var names = { elder: '林阿公', family: '佳儒', chief: '里長伯' };
+
+      function setRightRole(role) {
+        familyFrame.src = './?demo=' + encodeURIComponent(role);
+        rightRoleLabel.textContent = names[role] || '佳儒';
+        document.querySelectorAll('.role-row button').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.role === role));
+        });
+      }
+
+      document.querySelectorAll('.role-row button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setRightRole(btn.dataset.role);
+        });
+      });
+
+      document.getElementById('resetDemo').addEventListener('click', function () {
+        var button = this;
+        button.disabled = true;
+        button.textContent = '重設中…';
+        fetch('../api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+          .catch(function () {
+            try {
+              localStorage.removeItem('lohas-sync-state-v1');
+              localStorage.removeItem('lohas-read-v1');
+            } catch (error) {
+              /* ignore */
+            }
+          })
+          .finally(function () {
+            var stamp = Date.now();
+            document.getElementById('elderFrame').src = './?demo=elder&reset=' + stamp;
+            familyFrame.src = './?demo=' + (document.querySelector('.role-row button[aria-pressed="true"]').dataset.role || 'family') + '&reset=' + stamp;
+            button.disabled = false;
+            button.textContent = '🔄 一鍵重設 Demo';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "revision": 95,
+  "coins": 8,
+  "water": {
+    "date": "2026-12-06",
+    "cc": 600,
+    "target": 2000,
+    "cup": 500,
+    "cupName": "標準保溫杯",
+    "bonusClaimed": false,
+    "history": [
+      500,
+      100
+    ]
+  },
+  "sos": {
+    "active": false,
+    "location": "",
+    "at": null,
+    "by": "",
+    "resolvedAt": null,
+    "resolvedBy": ""
+  },
+  "groups": [
+    {
+      "id": "g-family",
+      "name": "我們這一家",
+      "icon": "🏠",
+      "members": [
+        "林阿公",
+        "佳儒",
+        "里長伯"
+      ],
+      "createdAt": "2026-12-01T08:00:00+08:00",
+      "updatedAt": "2026-12-05T08:10:00+08:00",
+      "messages": [
+        {
+          "id": "m-seed-1",
+          "type": "text",
+          "sender": "family",
+          "senderName": "佳儒",
+          "text": "阿公早安！今天天氣涼，出門記得穿外套。",
+          "at": "2026-12-05T07:30:00+08:00"
+        },
+        {
+          "id": "m-seed-2",
+          "type": "reminder",
+          "sender": "family",
+          "senderName": "佳儒",
+          "text": "飯後配一杯溫開水，慢慢來。",
+          "at": "2026-12-05T07:32:00+08:00",
+          "reminder": {
+            "title": "吃降血壓藥",
+            "time": "14:00",
+            "doneBy": [],
+            "done": false
+          }
+        },
+        {
+          "id": "m-seed-3",
+          "type": "activity",
+          "sender": "chief",
+          "senderName": "里長伯",
+          "text": "歡迎大家一起來吃飯、聊聊天。",
+          "at": "2026-12-05T08:05:00+08:00",
+          "activity": {
+            "title": "社區共餐報名",
+            "time": "12/08（一）11:30",
+            "place": "幸福里活動中心",
+            "joinedBy": [
+              "陳阿嬤"
+            ]
+          }
+        },
+        {
+          "id": "m-seed-4",
+          "type": "text",
+          "sender": "elder",
+          "senderName": "林阿公",
+          "text": "收到了 👍",
+          "at": "2026-12-05T08:10:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "g-village",
+      "name": "幸福里村長廣播",
+      "icon": "📢",
+      "members": [
+        "林阿公",
+        "佳儒",
+        "里長伯",
+        "陳阿嬤",
+        "王奶奶"
+      ],
+      "createdAt": "2026-12-01T08:00:00+08:00",
+      "updatedAt": "2026-12-05T09:00:00+08:00",
+      "messages": [
+        {
+          "id": "m-seed-5",
+          "type": "text",
+          "sender": "chief",
+          "senderName": "里長伯",
+          "text": "幸福里鄉親早安！下午三點在福安宮前有免費量血壓，志工會在那裡等大家。",
+          "at": "2026-12-05T08:40:00+08:00"
+        },
+        {
+          "id": "m-seed-6",
+          "type": "activity",
+          "sender": "chief",
+          "senderName": "里長伯",
+          "text": "一起動一動，身體更勇健。",
+          "at": "2026-12-05T09:00:00+08:00",
+          "activity": {
+            "title": "長青運動班",
+            "time": "每週三 09:00",
+            "place": "活動中心二樓",
+            "joinedBy": []
+          }
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-06T09:23:35.452Z"
+}

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>樂活在地通｜不用背密碼，也能和家人、村里即時相連</title>
+    <meta
+      name="description"
+      content="樂活在地通是專為長輩瘦身的家人與村里通訊系統：長輩免密碼一鍵註冊、家人輸入 6 碼 PIN 秒配對、里長一鍵廣播，訊息與 SOS 透過 SSE 即時同步。"
+    />
+    <meta name="theme-color" content="#FAF8F4" />
+    <meta property="og:title" content="樂活在地通｜不用背密碼，也能和家人、村里即時相連" />
+    <meta
+      property="og:description"
+      content="長輩免密碼、家人 6 碼 PIN、里長社區群組。Node.js + SQLite + SSE，把家人與村里的陪伴接成一條線。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./assets/screenshots/app-main.png" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803D'/%3E%3Ccircle cx='32' cy='30' r='11' fill='%23FEF08A'/%3E%3Cpath d='M10 48c8-7 14-7 22 0s14 7 22 0' stroke='%23FFFDF7' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;800;900&family=Noto+Serif+TC:wght@500;600;700;900&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./landing/styles.css" />
+  </head>
+
+  <body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- ================= NAV ================= -->
+    <header class="site-nav" id="siteNav">
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="樂活在地通，回到頁首">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="12" cy="10.5" r="3.6" />
+              <path d="M12 3.4v1.4M12 16.2v1.4M4.9 10.5H6.3M17.7 10.5h1.4M7 5.5l1 1M16 14.5l1 1M17 5.5l-1 1M8 14.5l-1 1" />
+              <path d="M4 19.4c2.7-2.1 4.6-2.1 8 0s5.3 2.1 8 0" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>樂活在地通</strong>
+            <small>LOHAS CARE · TAIWAN</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="主要導覽">
+          <a href="#philosophy">設計理念</a>
+          <a href="#roles">三角色串聯</a>
+          <a href="#features">核心亮點</a>
+          <a href="#video">操作影片</a>
+          <a href="#accessibility">無障礙實測</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a class="nav-demo" href="./app/demo.html">
+            雙視窗 Demo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="7" height="14" rx="1.6" />
+              <rect x="14" y="5" width="7" height="14" rx="1.6" />
+            </svg>
+          </a>
+          <a class="nav-cta" href="./app/">
+            立即開啟 APP
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <span class="hero-badge">
+                <span class="dot" aria-hidden="true">✦</span>
+                免密碼 · 三角色串聯 · SSE 即時同步
+              </span>
+
+              <h1 id="heroTitle">
+                不用背密碼，<br />
+                也能和家人、<span class="accent">村里</span>即時相連。
+              </h1>
+
+              <p class="hero-lead">
+                樂活在地通是<strong>專為長輩瘦身的家人與村里通訊系統</strong>。
+                長輩填稱呼、選頭像就能開始；家人輸入 6 碼 PIN 立刻配對；
+                里長一鍵把廣播與共餐送進同村每個家。
+              </p>
+
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="./app/">
+                  立即體驗樂活在地通
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+                <a class="btn btn-ghost" href="./app/demo.html">
+                  開啟單機雙視窗 Demo
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4.5" width="7.5" height="15" rx="1.8" />
+                    <rect x="13.5" y="4.5" width="7.5" height="15" rx="1.8" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <strong>3</strong>
+                  <span>角色一條動線</span>
+                </div>
+                <div class="hero-stat">
+                  <strong>6</strong>
+                  <span>碼 PIN 秒配對</span>
+                </div>
+                <div class="hero-stat">
+                  <strong>10</strong>
+                  <span>張正規化資料表</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="device-stage">
+                <div class="device-halo" aria-hidden="true"></div>
+                <div class="device-ring" aria-hidden="true"></div>
+
+                <div class="device">
+                  <div class="device-bar">
+                    <span class="device-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="device-url">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      lohas · 即時同步中（伺服器）
+                    </span>
+                  </div>
+                  <div class="device-screen" id="heroScreen">
+                    <img
+                      id="heroShot"
+                      src="./assets/screenshots/app-main.png"
+                      alt="樂活在地通桌機主畫面，左側喝水圓環與群組，右側家庭聊天室與 AI 藥袋卡"
+                      width="1440"
+                      height="900"
+                      fetchpriority="high"
+                    />
+                  </div>
+                </div>
+
+                <div class="mini-phone" aria-hidden="true">
+                  <img src="./assets/screenshots/onboarding-pin.png" alt="" width="390" height="844" loading="lazy" />
+                  <span class="mini-phone-tag">免密碼註冊 · 6 碼連結</span>
+                </div>
+
+                <div class="live-chip">
+                  <span class="live-chip-dot" aria-hidden="true"></span>
+                  <span>
+                    SSE 即時同步
+                    <small>家人與村里，同一個畫面</small>
+                  </span>
+                </div>
+              </div>
+
+              <div class="shot-picker" role="group" aria-label="切換真實 APP 畫面預覽">
+                <button type="button" class="shot-btn is-active" data-shot="main" aria-pressed="true">
+                  <img src="./assets/screenshots/app-main.png" alt="" loading="lazy" />
+                  <span>主畫面</span>
+                </button>
+                <button type="button" class="shot-btn" data-shot="dual" aria-pressed="false">
+                  <img src="./assets/screenshots/demo-dual.png" alt="" loading="lazy" />
+                  <span>雙端同步</span>
+                </button>
+                <button type="button" class="shot-btn" data-shot="onboarding" aria-pressed="false">
+                  <img src="./assets/screenshots/onboarding-pin.png" alt="" loading="lazy" />
+                  <span>免密碼</span>
+                </button>
+                <button type="button" class="shot-btn" data-shot="water" aria-pressed="false">
+                  <img src="./assets/screenshots/water.png" alt="" loading="lazy" />
+                  <span>喝水</span>
+                </button>
+                <button type="button" class="shot-btn" data-shot="snake" aria-pressed="false">
+                  <img src="./assets/screenshots/snake.png" alt="" loading="lazy" />
+                  <span>防詐</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-scroll" aria-hidden="true">
+            <span class="line"></span>
+            Scroll to explore
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PHILOSOPHY ================= -->
+      <section class="section philosophy" id="philosophy" aria-labelledby="philosophyTitle">
+        <span class="section-num" aria-hidden="true">01 / WHY</span>
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">設計理念 · Why we build</span>
+            <h2 class="display" id="philosophyTitle">
+              不是把功能變多，<br />
+              而是讓每一次聯絡都更安心。
+            </h2>
+            <p class="lead">
+              我們把長輩每天真正會遇到的難題拆開來看，再用同一個溫柔的介面把它們接起來。
+              大字、慢一點、說清楚，是整個產品最重要的設計原則；而家人與村里，則是每天真正會回應的人。
+            </p>
+          </div>
+
+          <div class="pain-grid">
+            <article class="pain-card" data-reveal>
+              <span class="pain-num" aria-hidden="true">01</span>
+              <span class="pain-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="3.5" width="14" height="17" rx="3" />
+                  <path d="M8.5 7.5h7M8.5 11h5M8.5 14.5h3" />
+                  <circle cx="16.4" cy="15.8" r="3.1" />
+                  <path d="M18.7 18.1l1.8 1.8" />
+                </svg>
+              </span>
+              <h3>藥袋上的小字，總是看不清</h3>
+              <p>慢性病用藥種類多，說明字級小、服用時間又容易混淆，看錯一次就可能影響健康。</p>
+              <div class="pain-solve">AI 拍藥袋轉成大字形用藥卡，服藥時間、劑量與注意事項一眼就懂，還能直接語音朗讀。</div>
+            </article>
+
+            <article class="pain-card" data-reveal>
+              <span class="pain-num" aria-hidden="true">02</span>
+              <span class="pain-icon terra" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.2s6.4 6.6 6.4 10.7A6.4 6.4 0 0 1 5.6 14C5.6 9.8 12 3.2 12 3.2z" />
+                  <path d="M9.2 14.2c.5 1.1 1.5 1.8 2.8 1.9" />
+                </svg>
+              </span>
+              <h3>一忙就忘記喝水，身體慢慢缺水</h3>
+              <p>長輩不容易計算毫升數，也常忽略口渴訊號。水喝太少，精神與循環都會受影響。</p>
+              <div class="pain-solve">保溫杯動態水位加上「一瓶／半瓶／幾大口」，喝多少一眼就懂，達標還有金幣鼓勵。</div>
+            </article>
+
+            <article class="pain-card" data-reveal>
+              <span class="pain-num" aria-hidden="true">03</span>
+              <span class="pain-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 9.6C7.9 19.2 5 15.4 5 11V6l7-3z" />
+                  <path d="M9.6 9.2c0-1.4 1.1-2.3 2.4-2.3 1.4 0 2.4.9 2.4 2.2 0 1.1-.6 1.6-1.5 2.1-.7.4-1 .8-1 1.6" />
+                  <path d="M12 15.7v.3" />
+                </svg>
+              </span>
+              <h3>詐騙話術與衛教資訊，難以消化</h3>
+              <p>資訊落差讓長輩容易受騙，生硬的健康知識也不容易記住，更難養成習慣。</p>
+              <div class="pain-solve">把 165 反詐與高齡衛教做進貪吃蛇，每 30 秒一題，答對就拿金幣，正確觀念自然記得住。</div>
+            </article>
+
+            <article class="pain-card" data-reveal>
+              <span class="pain-num" aria-hidden="true">04</span>
+              <span class="pain-icon terra" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 6.5h15v10.5h-9l-6 4V6.5z" />
+                  <path d="M12 9.2v4.2M12 16.1v.2" />
+                </svg>
+              </span>
+              <h3>獨居日常，少了一個隨時在線的守護</h3>
+              <p>臨時不舒服或跌倒時，不一定能第一時間求助；日常的大小事，也少了一個可以交代的人。</p>
+              <div class="pain-solve">SOS 一鍵求助，家人端立刻跳出紅色雷達卡與位置；里長端也能同步收到，不讓任何一次求助落空。</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ROLES ================= -->
+      <section class="section roles" id="roles" aria-labelledby="rolesTitle">
+        <span class="section-num" aria-hidden="true">02 / ROLES</span>
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">三角色串聯 · Three roles, one flow</span>
+            <h2 class="display" id="rolesTitle">
+              三種身分，<br />
+              一條不用教的動線。
+            </h2>
+            <p class="lead">
+              長輩不用記密碼，家人不用重填資料，里長不用一個個加好友。
+              三種角色各自做最簡單的一件事，系統在背後把家庭群組與村里廣播接好。
+            </p>
+          </div>
+
+          <div class="role-flow">
+            <article class="role-card elder" data-reveal>
+              <div class="role-top">
+                <span class="role-emoji" aria-hidden="true">👵</span>
+                <span class="role-tag">長輩端</span>
+                <span class="role-step">STEP 01</span>
+              </div>
+              <h3>免密碼一鍵註冊</h3>
+              <p>填稱呼、選頭像就完成建檔，不用記帳號密碼，也不用等家人幫忙設定。</p>
+              <ul class="role-list">
+                <li>自動取得專屬 6 位數連結碼</li>
+                <li>自動加入村里廣播群</li>
+                <li>大字、語音，一步就上手</li>
+              </ul>
+              <span class="role-pin">專屬連結碼 <strong>128 640</strong></span>
+            </article>
+
+            <span class="role-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+
+            <article class="role-card family" data-reveal>
+              <div class="role-top">
+                <span class="role-emoji" aria-hidden="true">👨‍👩‍👧</span>
+                <span class="role-tag">家人端</span>
+                <span class="role-step">STEP 02</span>
+              </div>
+              <h3>輸入 PIN 碼秒配對</h3>
+              <p>帳密登入後輸入 6 碼 PIN，立刻加入家庭群組，開始接收與送出每一份關心。</p>
+              <ul class="role-list">
+                <li>送出吃藥提醒與喝水關心</li>
+                <li>接收 SOS 與位置通知</li>
+                <li>即時看見長輩的回報狀況</li>
+              </ul>
+              <span class="role-pin">配對按鈕 <strong>輸入 6 碼</strong></span>
+            </article>
+
+            <span class="role-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+
+            <article class="role-card chief" data-reveal>
+              <div class="role-top">
+                <span class="role-emoji" aria-hidden="true">📢</span>
+                <span class="role-tag">村里長端</span>
+                <span class="role-step">STEP 03</span>
+              </div>
+              <h3>自然擴散的社區群組</h3>
+              <p>管理轄區廣播與共餐報名，建立泡茶班、運動群，同村長輩一鍵就能探索加入。</p>
+              <ul class="role-list">
+                <li>一則廣播，全村里同步收到</li>
+                <li>共餐與活動報名一目了然</li>
+                <li>泡茶班、運動群自由成立</li>
+              </ul>
+              <span class="role-pin">社區擴散 <strong>一鍵加入</strong></span>
+            </article>
+          </div>
+
+          <div class="role-note" data-reveal>
+            <span class="role-note-icon" aria-hidden="true">🌿</span>
+            <p>
+              整條動線免安裝、免設定：家人只要一個 PIN，村里長只要一個群組。
+              <strong>科技退到背後，人與人的連結留在前面。</strong>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FEATURES ================= -->
+      <section class="section features" id="features" aria-labelledby="featuresTitle">
+        <span class="section-num" aria-hidden="true">03 / WHAT</span>
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">核心亮點 · Product highlights</span>
+            <h2 class="display" id="featuresTitle">
+              五個守護時刻，<br />
+              在同一個系統裡發生。
+            </h2>
+            <p class="lead">
+              長輩端只看見剛剛好的大字與大按鈕；家人端與里長端則擁有完整的提醒、回報與警報。
+              所有畫面都來自實際操作的系統截圖，不是示意圖。
+            </p>
+          </div>
+
+          <div class="bento">
+            <article class="bento-card dual gloss-card span-7" data-reveal>
+              <span class="bento-kicker">雙端守護 · SOS &amp; Real-time</span>
+              <h3>雙端即時通訊與脈衝 SOS</h3>
+              <p>
+                左邊是長輩，右邊是家人；一句話、一張提醒卡、一次求助，都會透過 SSE 即時出現在另一邊。
+                LINE 風格語音波形讓陪伴有溫度，紅色雷達求助卡讓位置與狀態一眼可見。
+              </p>
+              <div class="bento-media shot shot-wide">
+                <img src="./assets/screenshots/demo-dual.png" alt="雙視窗 Demo 左側長輩端與右側家人端即時同步，右側顯示紅色 SOS 求助卡" loading="lazy" />
+                <span class="media-tag">左：長輩端</span>
+                <span class="media-tag right green">右：家人端 · 同步收到 SOS</span>
+              </div>
+            </article>
+
+            <article class="bento-card gloss-card span-5" data-reveal>
+              <span class="bento-kicker">AI 藥袋 · Scan &amp; Read</span>
+              <h3>AI 拍藥袋大字解讀</h3>
+              <p>
+                對準藥袋拍一下，系統把藥名、服用時間、劑量與注意事項整理成大字用藥卡，
+                還可以按一下用語音慢慢唸給你聽。
+              </p>
+              <div class="bento-media shot">
+                <img src="./assets/screenshots/app-main.png" alt="樂活在地通主畫面右側聊天室中的 AI 藥袋大字用藥卡與提醒卡" loading="lazy" />
+                <span class="media-tag green">AI MEDICATION CARD</span>
+              </div>
+            </article>
+
+            <article class="bento-card gloss-card span-4" data-reveal>
+              <span class="bento-kicker">喝水管家 · Hydration</span>
+              <h3>保溫杯喝水管家</h3>
+              <p>不用換算毫升。選「1 瓶／半瓶／幾大口」，杯中水位就慢慢上升，達標拿金幣，還能一鍵報平安。</p>
+              <div class="bento-media shot tall">
+                <img src="./assets/screenshots/water.png" alt="手機版喝水管家，保溫杯水波顯示今日喝水進度與達標金幣" loading="lazy" />
+                <span class="media-tag">今天已喝 1100 cc</span>
+              </div>
+            </article>
+
+            <article class="bento-card gloss-card span-4" data-reveal>
+              <span class="bento-kicker">防詐學習 · Quiz Game</span>
+              <h3>165 防詐知識貪吃蛇</h3>
+              <p>每 30 秒跳出防詐與衛教問答，吃果實、答選擇題，玩遊戲也能累積樂活金幣。</p>
+              <div class="bento-media shot tall">
+                <img src="./assets/screenshots/snake.png" alt="手機版防詐知識貪吃蛇，立體方向鍵、計分板與 165 防詐問答" loading="lazy" />
+                <span class="media-tag terra">165 反詐題庫</span>
+              </div>
+            </article>
+
+            <article class="bento-card gloss-card span-4" data-reveal>
+              <span class="bento-kicker">免密碼註冊 · PIN Pairing</span>
+              <h3>6 碼連結，家人立刻到位</h3>
+              <p>長輩填稱呼、選頭像就完成註冊，拿到專屬 6 位數連結碼；家人輸入同一組 PIN，馬上加入家庭群。</p>
+              <div class="bento-media shot tall">
+                <img src="./assets/screenshots/onboarding-pin.png" alt="長輩完成免密碼註冊後顯示的大型 6 位數專屬連結碼卡片" loading="lazy" />
+                <span class="media-tag green">免密碼 · 6 位數連結碼</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIDEO ================= -->
+      <section class="section video-section" id="video" aria-labelledby="videoTitle">
+        <span class="section-num" aria-hidden="true">04 / FILM</span>
+        <div class="container">
+          <div class="video-head" data-reveal>
+            <span class="eyebrow">操作影片 · Product film</span>
+            <h2 class="display" id="videoTitle">三分鐘，看懂長輩的一天。</h2>
+            <p>
+              從免密碼註冊、家人 PIN 配對，到喝水、防詐與一鍵 SOS，
+              跟著雙視窗畫面走一遍，就能理解整個系統如何即時運作。
+            </p>
+          </div>
+
+          <div class="video-shell" data-reveal>
+            <div class="video-fallback" id="videoFallback">
+              <img class="video-poster" src="./assets/screenshots/demo-dual.png" alt="" aria-hidden="true" />
+              <div class="video-shade" aria-hidden="true"></div>
+              <div class="video-overlay">
+                <span class="video-label"><span class="rec" aria-hidden="true"></span>PRODUCT FILM · 16:9</span>
+                <div class="play-badge">
+                  <span class="play-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z" /></svg>
+                  </span>
+                  <span>
+                    操作影片
+                    <small>長輩端 × 家人端 × 里長端</small>
+                  </span>
+                </div>
+                <h3>一支影片，<br />看見三個角色如何連在一起。</h3>
+                <p>
+                  將介紹影片放置於 <code>assets/video/intro.mp4</code> 即可自動啟用播放。
+                </p>
+                <div class="video-chips" aria-hidden="true">
+                  <span>免密碼註冊</span>
+                  <span>PIN 配對</span>
+                  <span>SSE 即時同步</span>
+                  <span>脈衝 SOS</span>
+                </div>
+              </div>
+            </div>
+
+            <video
+              id="introVideo"
+              controls
+              playsinline
+              preload="none"
+              hidden
+              aria-label="樂活在地通產品介紹影片"
+            ></video>
+          </div>
+
+          <div class="video-footnote">
+            <span>支援 MP4 / H.264</span>
+            <span>自動偵測檔案</span>
+            <span>無檔案時顯示質感封面</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ACCESSIBILITY ================= -->
+      <section class="section access" id="accessibility" aria-labelledby="accessTitle">
+        <span class="section-num" aria-hidden="true">05 / ACCESS</span>
+        <div class="container">
+          <div class="access-grid">
+            <div class="access-copy" data-reveal>
+              <span class="eyebrow">無障礙實測 · Try it here</span>
+              <h2 class="display" id="accessTitle">
+                看得清、聽得懂，<br />
+                才是真正好用。
+              </h2>
+              <p class="access-lead">
+                字體不是裝飾，而是長輩每天能不能獨立完成一件事的關鍵。
+                切換下方字級，官網會用真實的 16px 與 20px 重新排版；也可以按下語音試聽，感受 App 裡的朗讀節奏。
+              </p>
+
+              <ul class="access-points">
+                <li>
+                  <span class="tick" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                  全站以 rem 縮放，大字與特大字都維持整齊版面
+                </li>
+                <li>
+                  <span class="tick" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                  粗邊框、高對比與足夠的點擊面積，手指再慢也按得準
+                </li>
+                <li>
+                  <span class="tick" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                  慢速國語語音陪伴，提醒也能用聽的
+                </li>
+              </ul>
+
+              <div class="access-controls">
+                <div class="a11y-switch" role="group" aria-label="字級即時實測">
+                  <button type="button" data-size="16" aria-pressed="true">
+                    大字
+                    <small>16px</small>
+                  </button>
+                  <button type="button" data-size="20" aria-pressed="false">
+                    特大字
+                    <small>20px</small>
+                  </button>
+                </div>
+                <p class="access-hint">點一下，右側提醒卡會以真實字級重新排版。</p>
+              </div>
+            </div>
+
+            <div class="preview-wrap" data-reveal>
+              <div class="preview-glow" aria-hidden="true"></div>
+              <div class="a11y-preview" id="a11yPreview" data-size="16">
+                <div class="a11y-preview-head">
+                  <span class="live">REAL SIZE PREVIEW</span>
+                  <span id="a11ySizeLabel">大字 · 16px</span>
+                </div>
+
+                <div class="a11y-card">
+                  <span class="a11y-badge">今日提醒</span>
+                  <div class="a11y-card-top">
+                    <span>12 月 6 日 · 幸福里</span>
+                    <span class="a11y-live"><i aria-hidden="true"></i>即時同步中</span>
+                  </div>
+                  <h3>阿公，下午的兩件事</h3>
+
+                  <div class="a11y-item">
+                    <span class="a11y-icon" aria-hidden="true">💊</span>
+                    <div>
+                      <strong>血壓藥 · 飯後 1 顆</strong>
+                      <p>記得配溫開水，慢慢來。</p>
+                    </div>
+                  </div>
+
+                  <div class="a11y-item">
+                    <span class="a11y-icon" aria-hidden="true">💧</span>
+                    <div>
+                      <strong>喝水 500 cc</strong>
+                      <p>今天已完成 2 瓶，很棒。</p>
+                    </div>
+                  </div>
+
+                  <span class="a11y-note">佳儒留給您的叮嚀</span>
+                </div>
+
+                <div class="speech-card">
+                  <button type="button" class="speech-btn" id="speechBtn" aria-describedby="speechStatus">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 10v4h3l4.5 3.5v-11L7 10H4z" />
+                      <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+                    </svg>
+                    <span id="speechBtnLabel">試聽慢速關懷語音</span>
+                  </button>
+                  <div class="speech-copy">
+                    <strong>Web Speech API</strong>
+                    <span>以 zh-TW、0.72 倍速朗讀，示範 App 內的語音陪伴。</span>
+                  </div>
+                </div>
+                <p class="speech-status" id="speechStatus" role="status" aria-live="polite">
+                  準備好就可以按上方按鈕試聽。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="cta-section" aria-labelledby="ctaTitle">
+        <div class="container">
+          <div class="cta-panel" data-reveal>
+            <div class="cta-inner">
+              <span class="eyebrow" style="color: #a9d8b8">Start today · 現在開始</span>
+              <h2 id="ctaTitle">現在，把家人與村里接回來。</h2>
+              <p>
+                打開網頁就能體驗：長輩免密碼、家人用 PIN、里長用群組。
+                在同一個系統裡，看見訊息、提醒與求助如何即時抵達。
+              </p>
+
+              <div class="cta-actions">
+                <a class="btn btn-light" href="./app/">
+                  立即開啟 APP
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+                <a class="btn btn-outline-light" href="./app/demo.html">
+                  雙視窗 Demo
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4.5" width="7.5" height="15" rx="1.8" />
+                    <rect x="13.5" y="4.5" width="7.5" height="15" rx="1.8" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="cta-tags" aria-label="技術亮點">
+                <span class="tech-tag">Node.js node:sqlite</span>
+                <span class="tech-tag">10 張正規化資料表</span>
+                <span class="tech-tag">SSE 即時推播</span>
+                <span class="tech-tag">scrypt 加鹽驗證</span>
+                <span class="tech-tag">Web Speech 語音</span>
+                <span class="tech-tag">rem 全站無障礙縮放</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="樂活在地通，回到頁首">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                  <circle cx="12" cy="10.5" r="3.6" />
+                  <path d="M12 3.4v1.4M12 16.2v1.4M4.9 10.5H6.3M17.7 10.5h1.4M7 5.5l1 1M16 14.5l1 1M17 5.5l-1 1M8 14.5l-1 1" />
+                  <path d="M4 19.4c2.7-2.1 4.6-2.1 8 0s5.3 2.1 8 0" />
+                </svg>
+              </span>
+              <span class="brand-text">
+                <strong>樂活在地通</strong>
+                <small>LOHAS CARE · TAIWAN</small>
+              </span>
+            </a>
+            <p>
+              專為長輩瘦身的家人與村里通訊系統。
+              把用藥、喝水、防詐、求助與在地陪伴，收進一個看得清、聽得懂、按得準的介面。
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Explore</h4>
+            <div class="footer-links">
+              <a href="#philosophy">設計理念</a>
+              <a href="#roles">三角色串聯</a>
+              <a href="#features">核心亮點</a>
+              <a href="#video">操作影片</a>
+              <a href="#accessibility">無障礙實測</a>
+              <a href="./app/">立即開啟 APP</a>
+              <a href="./app/demo.html">雙視窗 Demo</a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Team · 115 學期</h4>
+            <ul class="team-list">
+              <li>邱〇峰</li>
+              <li>何〇哲</li>
+              <li>擺〇豪</li>
+              <li>李〇鎗</li>
+              <li>洪〇鈞</li>
+              <li>洪〇恩</li>
+              <li>陳〇宇</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 樂活在地通 · 科技應用於長者課程成果</span>
+          <span class="made">Designed with care in Taiwan</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="./landing/main.js"></script>
+  </body>
+</html>
