@@ -2699,19 +2699,23 @@ h4 {
 /* ---------- device orientation: portrait / landscape ---------- */
 
 .device.is-portrait {
-  max-width: 340px;
+  max-width: 300px;
   width: 100%;
+  margin: 0 auto;
 }
 
 .device.is-portrait .device-screen {
-  aspect-ratio: 9 / 18.5;
-  max-height: 620px;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 390 / 844;
 }
 
 .device.is-portrait .device-screen img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: top center;
   display: block;
 }
 
