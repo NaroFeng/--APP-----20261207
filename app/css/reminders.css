@@ -239,3 +239,44 @@
   .rm-clock { font-size: 3.25rem; }
   .rm-hero { flex-wrap: wrap; }
 }
+
+/* ---------- 17. Session E｜喝水／動腦分頁字體放大（全 rem，跟隨 html[data-font="xlarge"] 全域縮放）---------- */
+/* 規格：h2 ≥ 1.75rem、h3 ≥ 1.35rem；內文／標籤／HUD 文字 1.05–1.15rem；按鈕、選單、輸入 ≥ 1.125rem 且 ≥ 48px 高。 */
+/* 大數字（杯中百分比、水量數字、HUD 分數）沿用原本較大字級，不被通用規則壓縮。 */
+#tab-water h2,
+#tab-brain h2 { font-size: 1.75rem; line-height: 1.3; }
+
+#tab-water h3,
+#tab-brain h3 { font-size: 1.35rem; line-height: 1.35; }
+
+/* 說明文字、標籤、HUD 文字 → 1.08rem（落在 1.05–1.15rem 區間內） */
+#tab-water :where(p, label, .hud-pill, .eyebrow),
+#tab-brain :where(p, label, .hud-pill, .eyebrow),
+#tab-water :where(span):not(.cup-percent):not(.water-action-amount):not(.live-dot),
+#tab-brain :where(span):not(.cup-percent):not(.water-action-amount):not(.live-dot) {
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+/* HUD／目標數值：以 max() 設定下限，既放大又永不被父層較大字級壓縮 */
+#tab-water .head-stat strong span,
+#tab-brain .head-stat strong span,
+#tab-brain .hud-pill strong span { font-size: max(1.08rem, 1em); }
+
+/* 按鈕、下拉選單、輸入框：字體 ≥ 1.125rem，最小高度 3rem（= 48px 預設根字級） */
+#tab-water :is(button, select, input),
+#tab-brain :is(button, select, input) {
+  font-size: 1.125rem;
+  min-height: 3rem;
+  max-width: 100%;
+}
+
+/* 說明小字、徽章、遊戲框架文字同步放大 */
+#tab-water :is(.water-action-copy strong, .water-action-copy small, .cup-badge, .goal-msg),
+#tab-brain :is(.game-frame-head span, .game-frame-foot span) { font-size: 1.08rem; line-height: 1.5; }
+
+/* 390px 手機寬度：容器與按鈕自動換行，避免水平溢出 */
+#tab-water :is(.page-head, .water-actions, .water-secondary, .reminder-controls, .cup-choices, .custom-cup, .card-title-row),
+#tab-brain :is(.page-head, .brain-hud, .game-foot, .game-frame-head, .game-frame-foot) { flex-wrap: wrap; min-width: 0; }
+#tab-water :is(.glass-card, .water-hero, .water-action, .soft-btn, .primary-btn),
+#tab-brain :is(.game-frame, .game-foot, .soft-btn, .primary-btn) { max-width: 100%; box-sizing: border-box; white-space: normal; }

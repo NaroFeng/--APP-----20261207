@@ -16,14 +16,6 @@
       src: "./assets/screenshots/app-main.png",
       alt: "樂活在地通桌機主畫面，左側喝水圓環與群組，右側家庭聊天室與 AI 藥袋卡、提醒卡與活動卡"
     },
-    dual: {
-      src: "./assets/screenshots/demo-dual.png",
-      alt: "雙視窗 Demo，左側長輩端送出求助，右側家人端同步顯示紅色 SOS 雷達卡"
-    },
-    onboarding: {
-      src: "./assets/screenshots/onboarding-pin.png",
-      alt: "長輩免密碼註冊後顯示的大型 6 位數專屬連結碼卡片"
-    },
     water: {
       src: "./assets/screenshots/water.png",
       alt: "手機版喝水管家，保溫杯水波顯示今日喝水進度與達標金幣"
@@ -122,7 +114,7 @@
 
   /* ---------------- active nav section ---------------- */
 
-  const sections = ["philosophy", "roles", "features", "video", "accessibility"]
+  const sections = ["roles"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -140,118 +132,6 @@
     );
     sections.forEach((section) => sectionObserver.observe(section));
   }
-
-  /* ---------------- gloss micro-interaction ---------------- */
-
-  $$(".gloss-card").forEach((card) => {
-    card.addEventListener("pointermove", (event) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-    });
-  });
-
-  /* ---------------- real font-size preview ---------------- */
-
-  const a11yPreview = $("#a11yPreview");
-  const a11ySizeLabel = $("#a11ySizeLabel");
-  const sizeButtons = $$("[data-size]");
-
-  function setPreviewSize(size) {
-    const value = String(size);
-    if (a11yPreview) a11yPreview.dataset.size = value;
-    if (a11ySizeLabel) a11ySizeLabel.textContent = value === "20" ? "特大字 · 20px" : "大字 · 16px";
-    sizeButtons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.size === value));
-    });
-  }
-
-  sizeButtons.forEach((button) => {
-    button.addEventListener("click", () => setPreviewSize(button.dataset.size));
-  });
-
-  /* ---------------- speech synthesis demo ---------------- */
-
-  const speechBtn = $("#speechBtn");
-  const speechStatus = $("#speechStatus");
-  const speechLabel = $("#speechBtnLabel");
-  const SAMPLE_TEXT =
-    "阿公早安。今天天氣比較涼，出門記得加一件外套。早上七點的血壓藥，記得飯後吃。喝水慢慢喝，不用急，今天已經喝了兩瓶，很棒喔。";
-
-  function pickMandarinVoice() {
-    if (!("speechSynthesis" in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    return (
-      voices.find((voice) => /zh[-_]TW/i.test(voice.lang)) ||
-      voices.find((voice) => /^zh/i.test(voice.lang)) ||
-      null
-    );
-  }
-
-  function resetSpeechButton() {
-    if (!speechBtn) return;
-    speechBtn.classList.remove("is-speaking");
-    if (speechLabel) speechLabel.textContent = "試聽慢速關懷語音";
-  }
-
-  if (speechBtn) {
-    speechBtn.addEventListener("click", () => {
-      if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
-        if (speechStatus) speechStatus.textContent = "此瀏覽器不支援語音合成，建議改用 Chrome、Edge 或 Safari 試聽。";
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(SAMPLE_TEXT);
-      utterance.lang = "zh-TW";
-      utterance.rate = 0.72;
-      utterance.pitch = 0.98;
-      const voice = pickMandarinVoice();
-      if (voice) utterance.voice = voice;
-
-      utterance.onstart = () => {
-        speechBtn.classList.add("is-speaking");
-        if (speechLabel) speechLabel.textContent = "正在朗讀，請聽…";
-        if (speechStatus) speechStatus.textContent = "正在以慢速國語朗讀關懷提醒，可再次點擊停止。";
-      };
-
-      utterance.onend = () => {
-        resetSpeechButton();
-        if (speechStatus) speechStatus.textContent = "朗讀完成。這就是長輩在 App 裡聽見的陪伴節奏。";
-      };
-
-      utterance.onerror = (event) => {
-        resetSpeechButton();
-        if (speechStatus) {
-          speechStatus.textContent =
-            event.error === "canceled"
-              ? "已停止朗讀，可以再按一次重新試聽。"
-              : "語音播放失敗，請確認裝置音量或改用其他瀏覽器。";
-        }
-      };
-
-      window.speechSynthesis.speak(utterance);
-    });
-  }
-
-  /* ---------------- product film fallback ---------------- */
-
-  const video = $("#introVideo");
-  const videoFallback = $("#videoFallback");
-  let videoChecked = false;
-
-  function initVideo() {
-    if (!video || !videoFallback || videoChecked) return;
-    videoChecked = true;
-    // 影片素材未隨包提供（assets/video/ 已移除）：
-    // 固定保留靜態海報封面，不再發出任何會 404 的影片請求。
-    video.hidden = true;
-    video.removeAttribute("src");
-    videoFallback.classList.remove("is-hidden");
-  }
-
-  initVideo();
 
   /* ---------------- GSAP motion ---------------- */
 
