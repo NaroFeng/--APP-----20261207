@@ -1,0 +1,145 @@
+/* ==========================================================================
+   reminders.css — 提醒中心（#tab-chat）專屬樣式
+   作用域：所有規則皆以 .rm- 前綴或 #rmRoot / #tab-chat 限定，不影響既有 app.css。
+   風格：明亮溫暖、高對比、長者友善（按鈕 ≥ 52px、時間字級 ≥ 28px）。
+   ========================================================================== */
+
+/* ---------- 1. 捲動修復（最高優先）---------- */
+/* app.css 的 .chat-panel 固定視窗高度 + overflow:hidden 會讓 #rmRoot 無法滑動，
+   這裡強制改成可捲動的 block 容器。 */
+#tab-chat.chat-panel:not([hidden]) {
+  display: block !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  background: #F7F3EC;
+  color: #3B2A18;
+}
+#tab-chat.chat-panel:not([hidden]) * { box-sizing: border-box; }
+
+#rmRoot {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+}
+
+/* ---------- 2. 文字與基底 ---------- */
+.rm-root { font-size: 18px; line-height: 1.6; color: #3B2A18; }
+.rm-title { font-size: 30px; font-weight: 800; margin: 0; color: #7E542B; letter-spacing: .5px; }
+.rm-sub { font-size: 17px; color: #6B5844; margin: 4px 0 0; }
+.rm-sec-title { font-size: 22px; font-weight: 800; color: #7E542B; margin: 18px 0 10px; }
+.rm-status { font-size: 16px; color: #6B5844; min-height: 22px; margin: 8px 0 0; }
+.rm-empty { font-size: 18px; color: #6B5844; padding: 18px 4px; }
+
+/* ---------- 3. 頂部列 ---------- */
+.rm-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.rm-head-txt { flex: 1 1 220px; min-width: 0; }
+.rm-btn-settings { min-height: 56px; font-size: 20px; white-space: nowrap; }
+
+/* ---------- 4. 今日進度卡片 ---------- */
+.rm-card { background: #FFFFFF; border: 2px solid #E3D6C2; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(126, 84, 43, .08); }
+.rm-card-progress { border-color: #C99E3E; background: #FFFDF8; }
+.rm-prog-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+.rm-prog-label { font-size: 20px; font-weight: 700; color: #3B2A18; }
+.rm-prog-pct { font-size: 22px; font-weight: 800; color: #2E7D32; }
+.rm-bar { height: 16px; background: #EFE3CE; border: 1px solid #E0D2B8; border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
+.rm-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #C99E3E, #2E7D32); transition: width .3s ease; }
+.rm-next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #F7F3EC; border: 2px dashed #C99E3E; border-radius: 14px; padding: 12px 14px; }
+.rm-next-tag { font-size: 15px; font-weight: 800; color: #FFFFFF; background: #C99E3E; border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.rm-next-txt { font-size: 26px; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; word-break: break-word; }
+
+/* ---------- 5. 提醒清單卡片 ---------- */
+.rm-item { padding: 14px 16px; }
+.rm-item-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rm-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; white-space: nowrap; }
+.rm-badge-ico { font-size: 20px; }
+.rm-c-med { background: #FBEAE4; border-color: #D98B80; }
+.rm-c-water { background: #E1F1FB; border-color: #7DB6DC; }
+.rm-c-plan { background: #E8F4E8; border-color: #8EC39A; }
+.rm-time { font-size: 30px; font-weight: 800; color: #7E542B; font-variant-numeric: tabular-nums; margin-left: auto; line-height: 1.15; }
+.rm-item-title { font-size: 24px; font-weight: 700; margin: 10px 0 0; color: #2F2113; word-break: break-word; }
+.rm-item-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rm-item.is-done { background: #F3FAF3; border-color: #9CCDA6; }
+.rm-item.is-done .rm-item-title { color: #5C6B57; text-decoration: line-through; }
+.rm-btn-done { width: 100%; min-height: 58px; margin-top: 12px; font-size: 22px; font-weight: 800; border-radius: 14px; border: 2px solid #2E7D32; background: #2E7D32; color: #FFFFFF; }
+.rm-btn-done[aria-pressed="true"] { background: #E6F4E6; color: #1B5E20; border-color: #2E7D32; }
+
+/* ---------- 6. 按鈕 ---------- */
+.rm-btn { min-height: 52px; padding: 10px 18px; font-size: 19px; font-weight: 700; border-radius: 14px; border: 2px solid #7E542B; background: #FFFFFF; color: #3B2A18; cursor: pointer; font-family: inherit; line-height: 1.3; }
+.rm-btn:focus-visible { outline: 4px solid #C99E3E; outline-offset: 3px; }
+.rm-btn-primary { background: #7E542B; color: #FFFFFF; border-color: #6A4522; }
+.rm-btn-secondary { background: #C99E3E; color: #3B2A18; border-color: #B0852F; }
+.rm-btn-ghost { background: #FFFFFF; color: #7E542B; }
+.rm-btn-lg { width: 100%; min-height: 60px; font-size: 22px; }
+.rm-btn-mini { min-height: 44px; padding: 6px 12px; font-size: 16px; border-radius: 12px; background: #F3EBDB; border: 2px solid #D8C6A8; color: #5C421F; }
+.rm-btn-danger { background: #FBEAE4; border-color: #D98B80; color: #8C2118; }
+
+/* ---------- 7. 右下角浮動 ＋ 按鈕 ---------- */
+.rm-fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--nav-h, 76px) + 18px);
+  z-index: 40;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  background: #C99E3E;
+  color: #3B2A18;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 18px rgba(60, 40, 10, .32);
+}
+.rm-fab[hidden] { display: none; }
+.rm-fab:active { transform: scale(.94); }
+.rm-fab:focus-visible { outline: 4px solid #7E542B; outline-offset: 3px; }
+
+/* ---------- 8. 彈窗（新增提醒 / 設定）---------- */
+.rm-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+.rm-mask[hidden] { display: none; }
+.rm-modal { background: #FFFFFF; border: 3px solid #C99E3E; border-radius: 22px; padding: 20px; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; box-shadow: 0 10px 30px rgba(50, 34, 12, .28); }
+.rm-modal-title { font-size: 28px; font-weight: 800; color: #7E542B; margin: 0 0 6px; }
+.rm-quick { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+.rm-quick-btn { min-height: 56px; font-size: 20px; font-weight: 700; padding: 8px 16px; border-radius: 14px; border: 2px solid #C9B79A; background: #F7F3EC; color: #3B2A18; cursor: pointer; font-family: inherit; }
+.rm-quick-btn.is-on { background: #7E542B; color: #FFFFFF; border-color: #6A4522; }
+.rm-field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.rm-label { font-size: 18px; font-weight: 700; color: #5C421F; }
+.rm-input { font-size: 22px; min-height: 56px; padding: 10px 14px; border: 2px solid #C9B79A; border-radius: 12px; background: #FFFFFF; color: #2F2113; font-family: inherit; width: 100%; }
+.rm-input-time { font-size: 28px; min-height: 64px; font-variant-numeric: tabular-nums; }
+.rm-modal-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.rm-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #EFE3CE; }
+.rm-opt-name { font-size: 21px; font-weight: 700; color: #3B2A18; }
+.rm-switch { min-width: 100px; min-height: 52px; border-radius: 999px; border: 2px solid #C9B79A; background: #F3EBDB; color: #5C421F; font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.rm-switch[aria-checked="true"] { background: #2E7D32; border-color: #256428; color: #FFFFFF; }
+
+/* ---------- 9. 倒數小提示（Toast）---------- */
+.rm-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 76px) + 26px); background: #3B2A18; color: #FFF8EA; font-size: 20px; font-weight: 700; padding: 12px 20px; border-radius: 999px; z-index: 55; max-width: 88vw; text-align: center; box-shadow: 0 6px 18px rgba(50, 34, 12, .3); }
+.rm-toast[hidden] { display: none; }
+
+/* ---------- 10. 到期提醒大卡片 ---------- */
+.rm-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .74); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
+.rm-overlay[hidden] { display: none; }
+.rm-alert { background: #FFFFFF; border: 6px solid #C99E3E; border-radius: 22px; padding: 22px; max-width: 640px; width: 100%; text-align: center; }
+.rm-alert h2 { font-size: 34px; margin: 0 0 8px; color: #8C2118; line-height: 1.25; word-break: break-word; }
+.rm-alert-time { font-size: 24px; font-weight: 700; color: #3B2A18; margin: 0; }
+.rm-alert-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.rm-alert-btns .rm-btn { min-height: 66px; font-size: 22px; min-width: 160px; }
+
+/* ---------- 11. 緊急撥號 ---------- */
+.rm-dial { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(58, 40, 16, .80); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+.rm-dial[hidden] { display: none; }
+.rm-dial-card { background: #FFFFFF; border-radius: 20px; padding: 20px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
+.rm-dial-card h2 { font-size: 28px; margin: 0 0 12px; color: #8C2118; }
+.rm-call { display: block; text-align: center; text-decoration: none; color: #FFFFFF; font-size: 25px; font-weight: 700; padding: 18px; border-radius: 14px; margin-bottom: 10px; background: #7E542B; }
+.rm-call-119 { background: #B23A2F; }
+.rm-call-110 { background: #3C5A80; }
+.rm-contact { border: 2px solid #C9B79A; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rm-contact .rm-input { flex: 1 1 130px; width: auto; }
+.rm-dial-foot { margin-top: 14px; display: flex; justify-content: flex-end; }
+.rm-goto-btn { display: block; width: 100%; max-width: 460px; margin: 12px auto; font-size: 19px; font-weight: 700; min-height: 58px; border-radius: 12px; border: 2px solid #7E542B; background: #FFFFFF; color: #7E542B; cursor: pointer; font-family: inherit; }
