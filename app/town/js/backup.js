@@ -317,6 +317,10 @@ export function validateBackup(data) {
 export async function applyBackup(data) {
   await store().importAll(data, 'replace');
   if (typeof ctxApi?.onRestored === 'function') await ctxApi.onRestored();
+  // ★ 還原完成（含範例城市）→ 廣播事件，讓跨 App 同步知道資料已被覆蓋
+  if (typeof window !== 'undefined') {
+    try { window.dispatchEvent(new CustomEvent('town:backup-restored')); } catch (_) { /* noop */ }
+  }
   return true;
 }
 

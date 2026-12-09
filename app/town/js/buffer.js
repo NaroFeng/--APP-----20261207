@@ -15,9 +15,9 @@ import { localDateKey, addDays } from './date.js';
 import {
   runTx, getProgress, getProgressByDate, putProgress, pruneProgress,
   updateProfile, getProfile, getPendingWarehouse,
+  getLogsByDate, deleteLog,
 } from './storage.js';
 import { computeMedicineTarget, markExpiredCourses, normalizeName } from './presets.js';
-import { getMainAppTodayCompletedCount } from './main-app-bridge.js';
 
 /* ---------------------------------------------------------------------------
    跨日重置
@@ -180,13 +180,8 @@ export async function commitRecord(params) {
   // 先確保今日的進度列存在（否則 current_count 沒有基準）
   await getTodayProgress(type, todayKey);
 
-  // ★ 主 App 每日事件連動（跨 App）：
-  //   讀同源「瀏覽器本機儲存鍵」（由 js/main-app-bridge.js 統一處理），
-  //   統計主 App 今日已完成的日常提醒數。
-  //   > 0 → 視為「今日已有紀錄事件」→ 今日的建築添加資格解鎖。
-  //   ★ 讀不到／格式不符 → 一律 0 → 行為與原本完全一致（不退化）。
-  const mainAppEvents = getMainAppTodayCompletedCount();
-  const mainAppUnlocked = mainAppEvents > 0;
+  // ★ 嚴格達標：今日「計入進度」的次數必須真的達到 target 才發放建築
+  //   （喝水＝每天滿 3 次才算達標；主 App 有事件不再提前解鎖）。
 
   const result = await runTx(
     ['logs', 'progressBuffer', 'warehouse', 'presets', 'meta'],
@@ -269,13 +264,12 @@ export async function commitRecord(params) {
 
       // ── 5. 判斷是否達標發放建築 ──
       //   ★ A25 紅線不變：同一大類當天最多產出 1 棟建築（!row.granted 守住）。
-      //   ★ 主 App 連動：今日已有主 App 日常提醒事件 → 建築添加資格解鎖，
-      //     第一次「計入進度」的紀錄即可發放今日該類別的建築。
+      //   ★ 嚴格門檻：currentCount 必須 >= row.target（喝水＝滿 3 次）才發放。
       //   ★ 藥局「吃另一種藥」counted=false → 仍不計入進度、不發建築。
       let granted = false;
       let building = null;
       const achieved = counted && !row.granted
-        && (currentCount >= row.target || mainAppUnlocked);
+        && currentCount >= row.target;
       if (achieved) {
         granted = true;
         nextProgress.granted = true;
@@ -327,7 +321,64 @@ export async function commitRecord(params) {
     },
   );
 
+  // ★ 本機紀錄事件（小鎮 → 主 App 的雙向同步用）
+  //   · 只在「小鎮自己」寫入紀錄時廣播（主 App 同步回來的紀錄不廣播，避免迴圈）
+  if (params?.source !== 'main-app' && params?.source !== 'mainapp-sync'
+    && typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent('town:local-record', {
+        detail: {
+          type: params.type,
+          delta: 1,
+          title: params.itemName,
+          note: params.note,
+        },
+      }));
+    } catch (_) { /* noop */ }
+  }
+
   return result;
+}
+
+/**
+ * 扣減今日某一類的紀錄（不回收建築、不回收金幣）。
+ *
+ * ★ 用途：主 App「復原（undo）」時，把小鎮今日該類的次數同步退一格。
+ *   · 刪除今日（dateKey === todayKey）該 type 最新的一筆 log
+ *   · 當日該 type 的進度 count 減 1（下限 0）
+ *   · 嚴禁回收已發放的建築：granted / rewarded 旗標、待蓋背包、金幣一律不動
+ *
+ * @param {string} type 類別代號
+ * @param {string} [todayKey]
+ * @returns {Promise<{ok: boolean, count: number}>}
+ */
+export async function decrementTodayRecord(type, todayKey = localDateKey()) {
+  // ★ 1. 今日該 type 最新的一筆紀錄
+  const rows = await getLogsByDate(todayKey);
+  const todayLogs = (Array.isArray(rows) ? rows : [])
+    .filter((row) => row && row.dateKey === todayKey && row.type === type)
+    .sort((a, b) => (Number(b.time_stamp) || 0) - (Number(a.time_stamp) || 0));
+  const latest = todayLogs[0];
+  if (!latest || latest.id === undefined || latest.id === null) {
+    return { ok: false, count: 0 };
+  }
+
+  // ★ 2. 刪除該筆紀錄
+  await deleteLog(latest.id);
+
+  // ★ 3. 進度 count 減 1（下限 0）；granted / rewarded / 背包 / 金幣完全不動
+  const row = await getProgress(todayKey, type);
+  const current = row ? (Number(row.current_count) || 0) : 0;
+  const nextCount = Math.max(0, current - 1);
+  if (row) {
+    await putProgress({
+      ...row,
+      current_count: nextCount,
+      updatedAt: Date.now(),
+    });
+  }
+
+  return { ok: true, count: nextCount };
 }
 
 /**
