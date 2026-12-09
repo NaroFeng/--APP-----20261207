@@ -14,7 +14,7 @@
   const SHOTS = {
     main: {
       src: "./assets/screenshots/app-main.png",
-      alt: "樂活在地通桌機主畫面，左側喝水圓環與群組，右側家庭聊天室與 AI 藥袋卡、提醒卡與活動卡"
+      alt: "樂活在地通提醒中心：超大即時時鐘與農曆、今日提醒與喝水摘要、時段分組用藥提醒"
     },
     water: {
       src: "./assets/screenshots/water.png",
@@ -23,6 +23,10 @@
     snake: {
       src: "./assets/screenshots/snake.png",
       alt: "手機版 165 防詐知識貪吃蛇，立體方向鍵、計分板與防詐問答"
+    },
+    town: {
+      src: "./assets/screenshots/town.png",
+      alt: "我的生活．小鎮明信片：紀錄每日生活次數合成金門建築並分享明信片"
     }
   };
 
