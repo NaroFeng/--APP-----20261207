@@ -87,3 +87,11 @@ html.is-embed *::before,
 html.is-embed *::after {
   max-width: 100%;
 }
+
+/* ★ 等距地圖建築刻意寬於單格以消除接縫，禁止被 max-width:100% 壓縮
+   （外層 #board-wrap 維持 overflow:hidden → 裁切不外洩、不產生水平捲軸） */
+html.is-embed .iso-camera,
+html.is-embed .iso-stage,
+html.is-embed .iso-stage * {
+  max-width: none !important;
+}

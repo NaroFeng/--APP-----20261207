@@ -525,6 +525,8 @@
     if (tab === 'town') {
       try { var f = $('#townFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'lohas-sync-ping' }, window.location.origin); } catch (e) {}
     }
+    /* ★ 切到提醒首頁／小鎮 → 立即通知小鎮同步（藥品改完馬上回寫） */
+    if (tab === 'chat' || tab === 'town') { try { if (window.__lohasHost) window.__lohasHost.pingTown(); } catch (e) {} }
     if (tab === 'brain') Game.resumeIfNeeded();
     else Game.pauseForTab();
     if (tab === 'water') renderWater();
@@ -1537,6 +1539,8 @@
       toast('喝了 ' + amount + ' cc，累積 ' + next.water.cc + ' cc');
     }
     renderAll();
+    if (window.__lohasHost) window.__lohasHost.pingTown();
+    if (window.__lohasReminders) window.__lohasReminders.refresh();
   }
 
   async function undoWater() {
@@ -1549,11 +1553,39 @@
       if (next) {
         toast('已扣回上一口');
         renderAll();
+        if (window.__lohasHost) window.__lohasHost.pingTown();
+        if (window.__lohasReminders) window.__lohasReminders.refresh();
       }
     } catch (error) {
       toast(error.message || '扣回失敗', true);
     }
   }
+
+  /* ---------------- 小鎮 → 主 App：喝水雙向操作（town-host.js 派送） ---------------- */
+  window.addEventListener('lohas:water-op', async function (ev) {
+    var d = (ev && ev.detail) || {};
+    var op = String(d.op || '');
+    try {
+      if (op === 'add') {
+        var n1 = await sync.dispatch({ type: 'water', op: 'add', amount: Number(d.amount) || 250, actor: roleActor() });
+        if (!n1) return;
+      } else if (op === 'undo') {
+        if (!S || !S.water || !S.water.history.length) return;
+        if (!await sync.dispatch({ type: 'water', op: 'undo' })) return;
+      } else if (op === 'align') {
+        var t = Math.max(0, Number(d.waterCount) || 0), st = sync.state;
+        if (!st || !st.water) return;
+        var h = Array.isArray(st.water.history) ? st.water.history.slice() : [], cc = Number(st.water.cc) || 0;
+        while (h.length > t) { cc = Math.max(0, cc - (Number(h.pop()) || 0)); }
+        while (h.length < t) { h.push(250); cc += 250; }
+        st.water.history = h; st.water.cc = t === 0 ? 0 : cc; st.water.date = Core.todayKey();
+        sync.persistLocal(); sync.emit();
+      } else { return; }
+      renderAll();
+      if (window.__lohasReminders) window.__lohasReminders.refresh();
+      if (op === 'add' && window.__lohasHost) window.__lohasHost.pingTown();
+    } catch (error) { toast(error.message || '同步失敗', true); }
+  });
 
   async function shareWater() {
     try {
