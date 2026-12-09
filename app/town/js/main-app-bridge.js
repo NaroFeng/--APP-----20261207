@@ -6,7 +6,7 @@
  * ★ 本模組是 app/town 唯一可讀寫 localStorage 的模組（V2 紅線例外）
  */
 import { getBuilding, getBuildingName, getCategory } from './config.js';
-import { getAllPresets, putPreset, getLogsByDate, getActiveTheme } from './storage.js';
+import { getAllPresets, putPreset, getLogsByDate, getActiveTheme, updateProfile } from './storage.js';
 import { getActiveRegimens } from './presets.js';
 import { commitRecord, decrementTodayRecord, refreshMedicineTarget } from './buffer.js';
 
@@ -214,6 +214,12 @@ async function deleteTownMed(msg) {
   } catch (err) { console.warn('[silver-city] 小鎮藥品刪除同步失敗：', err); }
 }
 
+async function applyHostFont(xlarge) {
+  const on = !!xlarge;
+  try { document.documentElement.classList.toggle('is-large-text', on); } catch (_) { /* noop */ }
+  try { await updateProfile({ largeText: on }); } catch (_) { /* noop */ }
+}
+function requestHostFont() { postToParent({ type: 'town-request-font' }); }
 async function updateHint() {
   try { const el = document.getElementById(HINT_ID); if (el) el.remove(); } catch (_) { /* noop */ }
 }
@@ -250,7 +256,7 @@ async function onBackupRestored() {
   wmCache = { date: today, water: counts.water, medicine: counts.medicine, garden: counts.garden };
   saveWatermark();
   postToParent({ type: 'town-backup-restored', waterCount: counts.water });
-  await pushMeds(); await updateHint();
+  await pushMeds(); await updateHint(); requestHostFont();
 }
 
 /* ── 啟動與事件綁定 ── */
@@ -261,6 +267,7 @@ function bind(target, type, fn) {
 export function initMainAppBridge() {
   try { refreshMainAppToday(); } catch (_) { /* noop */ }
   pushMeds();
+  requestHostFont();
   const ping = () => { try { refreshMainAppToday(); } catch (_) { /* noop */ } syncMainAppToTown().catch(() => {}); };
   bind(window, 'storage', (e) => {
     const key = e ? e.key : null;
@@ -275,6 +282,7 @@ export function initMainAppBridge() {
     if (!data || typeof data !== 'object') return;
     if (data.type === MAIN_APP_SYNC_PING) { ping(); pushMeds(); }
     else if (data.type === 'town-delete-med') deleteTownMed(data).catch(() => {});
+    else if (data.type === 'town-font-sync') applyHostFont(data.xlarge).catch(() => {});
   });
   bind(window, 'town:local-record', (ev) => onLocalRecord(ev));
   bind(window, 'town:backup-restored', () => { onBackupRestored().catch(() => {}); });
@@ -284,5 +292,6 @@ export async function markTownReady() {
   townReady = true;
   try { refreshMainAppToday(); } catch (_) { /* noop */ }
   await pushMeds();
+  requestHostFont();
   return syncMainAppToTown();
 }

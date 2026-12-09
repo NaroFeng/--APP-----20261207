@@ -13,6 +13,7 @@ function townFrame(){return document.getElementById('townFrame')||document.query
 function sendTown(data){try{var f=townFrame();if(!f||!f.contentWindow)return false;
   f.contentWindow.postMessage(data,window.location.origin);return true;}catch(e){return false;}}
 function pingTown(){return sendTown({type:'lohas-sync-ping'});}
+function syncFont(font){var v=font||document.documentElement.dataset.font||'large';return sendTown({type:'town-font-sync',xlarge:v==='xlarge'});}
 function emitWater(detail){try{window.dispatchEvent(new CustomEvent('lohas:water-op',{detail:detail}));}catch(e){}}
 /* ---- 喝水數量詢問彈窗 ---- */
 function buildWater(){if(waterMask)return;
@@ -84,9 +85,12 @@ window.addEventListener('message',function(ev){
   } else if(t==='town-backup-restored'){
     emitWater({op:'align',waterCount:Number(m.waterCount||0)});
     var r2=rem();if(r2&&r2.refresh)try{r2.refresh();}catch(e){}
+  } else if(t==='town-request-font'){syncFont();
   } else if(t==='town-meds-sync'){
     var r3=rem();if(r3&&r3.syncTownMeds)try{r3.syncTownMeds(m.meds||[]);}catch(e){}
   }});
 /* ---- 對外 API ---- */
-window.__lohasHost={askWaterAmount:askWaterAmount,askDeleteTownMed:askDeleteTownMed,pingTown:pingTown};
+function bindFrameFont(){var f=townFrame();if(f&&!f._lhFontBound){f._lhFontBound=true;f.addEventListener('load',function(){syncFont();});}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindFrameFont);else bindFrameFont();
+window.__lohasHost={askWaterAmount:askWaterAmount,askDeleteTownMed:askDeleteTownMed,pingTown:pingTown,syncFont:syncFont};
 })();

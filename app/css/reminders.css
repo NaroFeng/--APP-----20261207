@@ -188,10 +188,10 @@
 .rm-quick { display: flex; flex-wrap: wrap; gap: .625rem; margin: .75rem 0 .25rem; }
 .rm-quick-btn { min-height: 3.5rem; font-size: 1.25rem; font-weight: 700; padding: .5rem 1rem; border-radius: 14px; border: 2px solid #C9B79A; background: #F7F3EC; color: #3B2A18; cursor: pointer; font-family: inherit; }
 .rm-quick-btn.is-on { background: #7E542B; color: #FFFFFF; border-color: #6A4522; }
-.rm-field { display: flex; flex-direction: column; gap: .375rem; margin-top: .875rem; }
+.rm-field { display: flex; flex-direction: column; gap: .375rem; margin-top: .875rem; min-width: 0; }
 .rm-label { font-size: 1.125rem; font-weight: 700; color: #5C421F; }
-.rm-input { font-size: 1.375rem; min-height: 3.5rem; padding: .625rem .875rem; border: 2px solid #C9B79A; border-radius: 12px; background: #FFFFFF; color: #2F2113; font-family: inherit; width: 100%; }
-.rm-input-time { font-size: 1.75rem; min-height: 4rem; font-variant-numeric: tabular-nums; }
+.rm-input { font-size: 1.375rem; min-height: 3.5rem; padding: .625rem .875rem; border: 2px solid #C9B79A; border-radius: 12px; background: #FFFFFF; color: #2F2113; font-family: inherit; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.rm-input-time { font-size: 1.25rem; min-height: 3rem; padding: .45rem .75rem; width: min(100%, 11rem); align-self: flex-start; font-variant-numeric: tabular-nums; }
 .rm-modal-acts { display: flex; flex-direction: column; gap: .625rem; margin-top: 1.25rem; }
 .rm-opt { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .875rem 0; border-bottom: 1px solid #EFE3CE; }
 .rm-opt-name { font-size: 1.3125rem; font-weight: 700; color: #3B2A18; }

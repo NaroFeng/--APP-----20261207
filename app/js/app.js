@@ -486,6 +486,7 @@
     } catch (error) {
       /* ignore */
     }
+    if (window.__lohasHost && window.__lohasHost.syncFont) window.__lohasHost.syncFont(value);
     if (state.user) state.user.fontPref = value;
     if (persist !== false && state.token) {
       apiFetch('auth/font', {
@@ -1673,8 +1674,13 @@
     won: false,
     paused: false,
     quizActive: false,
+    quizAnswered: false,
+    countdownVal: 0,
+    countdownTimer: 0,
     doubleUntil: 0,
+    doubleRemainMs: 0,
     nextQuizAt: 0,
+    nextQuizRemainMs: 30000,
     lastTick: 0,
     accumulator: 0,
     tickMs: 150,
@@ -1692,7 +1698,7 @@
       this.quizTimer = window.setInterval(function () {
         if (state.tab !== 'brain') return;
         self.updateQuizCountdown();
-        if (self.running && !self.quizActive && !self.paused && Date.now() >= self.nextQuizAt) {
+        if (self.running && !self.quizActive && !self.paused && !self.countdownVal && Date.now() >= self.nextQuizAt) {
           self.askQuiz();
         }
       }, 1000);
@@ -1700,20 +1706,18 @@
 
     bind: function () {
       const self = this;
-      $$('.game-pad button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          self.turn(btn.dataset.dir);
+      const pauseBtn = $('#gamePause');
+      if (pauseBtn) {
+        pauseBtn.addEventListener('click', function () {
+          self.togglePause();
         });
-      });
-      $('#gamePause').addEventListener('click', function () {
-        self.togglePause();
-      });
-      $('#gameRestart').addEventListener('click', function () {
-        self.restart();
-      });
-      $('#shareScore').addEventListener('click', function () {
-        self.shareScore();
-      });
+      }
+      const shareBtn = $('#shareScore');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          self.shareScore();
+        });
+      }
       document.addEventListener('keydown', function (event) {
         if (state.tab !== 'brain') return;
         const map = {
@@ -1741,7 +1745,90 @@
       });
     },
 
+    syncPauseBtn: function () {
+      const btn = $('#gamePause');
+      if (!btn) return;
+      const showPlay = this.paused && !this.countdownVal;
+      btn.textContent = showPlay ? '▶' : '⏸';
+      btn.setAttribute('aria-label', showPlay ? '繼續遊戲' : '暫停遊戲');
+      btn.title = showPlay ? '繼續' : '暫停';
+    },
+
+    clearCountdown: function () {
+      if (this.countdownTimer) {
+        window.clearInterval(this.countdownTimer);
+        this.countdownTimer = 0;
+      }
+      this.countdownVal = 0;
+    },
+
+    freezeTimers: function () {
+      const now = Date.now();
+      if (this.doubleUntil > now) {
+        this.doubleRemainMs = Math.max(this.doubleRemainMs, this.doubleUntil - now);
+      }
+      this.doubleUntil = 0;
+      if (this.nextQuizAt > now) {
+        this.nextQuizRemainMs = Math.max(1000, this.nextQuizAt - now);
+      }
+      this.syncDoubleBadge();
+      this.updateQuizCountdown();
+    },
+
+    unfreezeTimers: function () {
+      const now = Date.now();
+      this.doubleUntil = this.doubleRemainMs > 0 ? now + this.doubleRemainMs : 0;
+      this.doubleRemainMs = 0;
+      this.nextQuizAt = now + Math.max(3000, this.nextQuizRemainMs || 30000);
+      this.syncDoubleBadge();
+      this.updateQuizCountdown();
+    },
+
+    syncDoubleBadge: function () {
+      const el = $('#gameDouble');
+      if (!el) return;
+      const ms = (this.paused || this.quizActive || this.countdownVal)
+        ? this.doubleRemainMs
+        : Math.max(0, this.doubleUntil - Date.now());
+      if (ms > 0) {
+        el.hidden = false;
+        el.textContent = '雙倍 ' + Math.ceil(ms / 1000) + ' 秒';
+      } else {
+        el.hidden = true;
+      }
+    },
+
+    startCountdown: function () {
+      if (this.over || this.won || this.quizActive) return;
+      this.clearCountdown();
+      this.paused = true;
+      this.countdownVal = 3;
+      this.syncPauseBtn();
+      this.syncDoubleBadge();
+      this.renderOverlay('countdown');
+      const self = this;
+      this.countdownTimer = window.setInterval(function () {
+        if (state.tab !== 'brain') {
+          self.pauseForTab();
+          return;
+        }
+        self.countdownVal -= 1;
+        if (self.countdownVal > 0) {
+          self.renderOverlay('countdown');
+        } else {
+          self.clearCountdown();
+          self.paused = false;
+          self.accumulator = 0;
+          self.lastTick = performance.now();
+          self.unfreezeTimers();
+          self.renderOverlay(null);
+          self.syncPauseBtn();
+        }
+      }, 1000);
+    },
+
     reset: function () {
+      this.clearCountdown();
       this.snake = [
         { x: 8, y: 12 },
         { x: 7, y: 12 },
@@ -1754,15 +1841,19 @@
       this.won = false;
       this.paused = false;
       this.quizActive = false;
+      this.quizAnswered = false;
       this.doubleUntil = 0;
+      this.doubleRemainMs = 0;
       this.accumulator = 0;
       this.running = false;
       this.started = false;
+      this.nextQuizRemainMs = 30000;
       this.nextQuizAt = Date.now() + 30000;
       this.spawnFruit();
       this.updateScore();
-      $('#gameDouble').hidden = true;
+      this.syncDoubleBadge();
       $('#shareScore').hidden = true;
+      this.syncPauseBtn();
       this.updateQuizCountdown();
       this.draw();
     },
@@ -1773,6 +1864,7 @@
       this.started = true;
       this.renderOverlay(null);
       this.nextQuizAt = Date.now() + 30000;
+      this.syncPauseBtn();
       speakText('遊戲開始，加油。');
     },
 
@@ -1782,13 +1874,14 @@
       };
       const next = map[direction];
       if (!next) return;
-      if (!this.running && !this.over && !this.won && !this.quizActive) {
+      if (!this.running && !this.over && !this.won && !this.quizActive && !this.paused && !this.countdownVal) {
         this.running = true;
         this.started = true;
         this.renderOverlay(null);
         this.nextQuizAt = Date.now() + 30000;
+        this.syncPauseBtn();
       }
-      if (this.over || this.won || this.quizActive) return;
+      if (this.over || this.won || this.quizActive || this.paused || this.countdownVal) return;
       if (next.x === -this.dir.x && next.y === -this.dir.y) return;
       this.nextDir = next;
     },
@@ -1820,17 +1913,13 @@
       if (!this.lastTick) this.lastTick = now;
       const delta = now - this.lastTick;
       this.lastTick = now;
-      if (this.running && !this.paused && !this.quizActive && !this.over && !this.won && state.tab === 'brain') {
+      if (this.running && !this.paused && !this.quizActive && !this.countdownVal && !this.over && !this.won && state.tab === 'brain') {
         this.accumulator += delta;
         while (this.accumulator >= this.tickMs) {
           this.accumulator -= this.tickMs;
           this.step();
         }
-        if (Date.now() > this.doubleUntil) $('#gameDouble').hidden = true;
-        else {
-          $('#gameDouble').hidden = false;
-          $('#gameDouble').textContent = '雙倍 ' + Math.ceil((this.doubleUntil - Date.now()) / 1000) + ' 秒';
-        }
+        this.syncDoubleBadge();
       }
       if (now - this.lastRender > 90) {
         this.lastRender = now;
@@ -1874,6 +1963,7 @@
     },
 
     gameOver: function () {
+      this.clearCountdown();
       this.running = false;
       this.over = true;
       $('#shareScore').hidden = this.score <= 0;
@@ -1882,6 +1972,7 @@
     },
 
     win: function () {
+      this.clearCountdown();
       this.running = false;
       this.won = true;
       this.renderOverlay('win');
@@ -1895,48 +1986,59 @@
 
     askQuiz: function () {
       const self = this;
+      this.clearCountdown();
+      this.freezeTimers();
       this.quizActive = true;
+      this.quizAnswered = false;
+      this.paused = true;
+      this.syncPauseBtn();
       const quiz = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
       const overlay = $('#gameOverlay');
       const card = $('#gameOverlayCard');
+      overlay.classList.remove('is-countdown');
       card.innerHTML =
         '<h3>防詐小問答</h3>' +
         '<p>' + escapeHtml(quiz.q) + '</p>' +
         '<div class="quiz-options"></div>' +
-        '<p class="quiz-tip" hidden>' + escapeHtml(quiz.tip) + '</p>';
+        '<p class="quiz-tip" hidden>' + escapeHtml(quiz.tip) + '</p>' +
+        '<button type="button" class="game-go" data-game="quiz-close" hidden>關閉並繼續</button>';
       const optionWrap = $('.quiz-options', card);
+      const closeBtn = $('[data-game="quiz-close"]', card);
+      closeBtn.addEventListener('click', function () {
+        if (!self.quizActive || !self.quizAnswered) return;
+        self.quizActive = false;
+        self.quizAnswered = false;
+        self.startCountdown();
+      });
       quiz.options.forEach(function (option, index) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'opt-btn';
         btn.textContent = option;
         btn.addEventListener('click', function () {
-          if (!self.quizActive) return;
-          self.quizActive = false;
+          if (!self.quizActive || self.quizAnswered) return;
+          self.quizAnswered = true;
           $$('.opt-btn', card).forEach(function (b, i) {
             b.disabled = true;
             if (i === quiz.answer) b.classList.add('is-correct');
           });
           if (index === quiz.answer) {
             btn.classList.add('is-correct');
-            self.doubleUntil = Date.now() + 10000;
-            self.nextQuizAt = Date.now() + 30000;
-            toast('答對了！10 秒內分數雙倍，+5 金幣');
+            self.doubleRemainMs = 10000;
+            self.nextQuizRemainMs = 30000;
+            toast('答對了！關閉後享 10 秒雙倍分數，+5 金幣');
             sync.dispatch({ type: 'coins', amount: 5, reason: '答對防詐問答' }).then(function () {
               renderAll();
             });
           } else {
             btn.classList.add('is-wrong');
-            self.nextQuizAt = Date.now() + 30000;
+            self.nextQuizRemainMs = 30000;
             toast('再接再厲，正確答案已標示');
           }
+          self.syncDoubleBadge();
           const tip = $('.quiz-tip', card);
-          tip.hidden = false;
-          window.setTimeout(function () {
-            if (self.running) self.renderOverlay(null);
-            else if (self.paused) self.renderOverlay('pause');
-            self.draw();
-          }, 1800);
+          if (tip) tip.hidden = false;
+          closeBtn.hidden = false;
         });
         optionWrap.appendChild(btn);
       });
@@ -1950,34 +2052,52 @@
         this.restart();
         return;
       }
-      if (this.over || this.won) return;
-      this.paused = !this.paused;
-      if (this.paused) {
+      if (this.over || this.won || this.quizActive) return;
+      if (this.countdownVal > 0) {
+        this.clearCountdown();
+        this.paused = true;
         this.renderOverlay('pause');
-      } else {
-        this.renderOverlay(null);
-        this.nextQuizAt = Math.max(this.nextQuizAt, Date.now() + 15000);
+        this.syncPauseBtn();
+        return;
       }
-      $('#gamePause').textContent = this.paused ? '繼續' : '暫停';
+      if (!this.paused) {
+        this.freezeTimers();
+        this.paused = true;
+        this.renderOverlay('pause');
+        this.syncPauseBtn();
+      } else {
+        this.startCountdown();
+      }
     },
 
     pauseForTab: function () {
-      if (this.running && !this.paused && !this.over && !this.won) {
+      if (this.countdownVal > 0) {
+        this.clearCountdown();
         this.paused = true;
-        $('#gamePause').textContent = '繼續';
+        this.renderOverlay('pause');
+        this.syncPauseBtn();
+        return;
+      }
+      if (this.running && !this.paused && !this.over && !this.won && !this.quizActive) {
+        this.freezeTimers();
+        this.paused = true;
+        this.renderOverlay('pause');
+        this.syncPauseBtn();
       }
     },
 
     resumeIfNeeded: function () {
-      if (this.started && this.paused && !this.over && !this.won && !this.quizActive) {
-        this.paused = false;
-        $('#gamePause').textContent = '暫停';
-        this.renderOverlay(null);
+      if (this.started && this.paused && !this.over && !this.won && !this.quizActive && !this.countdownVal) {
+        this.renderOverlay('pause');
+        this.syncPauseBtn();
       }
     },
 
     updateQuizCountdown: function () {
-      const remain = Math.max(0, Math.ceil((this.nextQuizAt - Date.now()) / 1000));
+      const ms = (this.paused || this.quizActive || this.countdownVal)
+        ? (this.nextQuizRemainMs || 0)
+        : (this.nextQuizAt - Date.now());
+      const remain = Math.max(0, Math.ceil(ms / 1000));
       const el = $('#gameNextQuiz');
       if (el) el.textContent = String(remain);
     },
@@ -1985,6 +2105,7 @@
     renderOverlay: function (kind) {
       const overlay = $('#gameOverlay');
       const card = $('#gameOverlayCard');
+      overlay.classList.toggle('is-countdown', kind === 'countdown');
       if (!kind) {
         overlay.hidden = true;
         card.innerHTML = '';
@@ -1994,14 +2115,20 @@
       if (kind === 'start') {
         card.innerHTML =
           '<h3>防詐貪吃蛇</h3>' +
-          '<p>吃果實得分：🟦 10 分、🟥 50 分、🟨 150 分。每 30 秒一題防詐問答，答對 10 秒雙倍分數，滿 5000 分過關。</p>' +
+          '<p>在畫面滑動控制方向。吃果實得分：🟦 10 分、🟥 50 分、🟨 150 分。每 30 秒一題防詐問答，答對 10 秒雙倍分數，滿 5000 分過關。</p>' +
           '<button type="button" class="game-go" data-game="start">開始遊戲</button>';
         $('[data-game="start"]', card).addEventListener('click', this.restart.bind(this));
       } else if (kind === 'pause') {
         card.innerHTML =
           '<h3>暫停中</h3><p>休息一下，準備好再繼續。</p>' +
-          '<button type="button" class="game-go" data-game="resume">繼續遊戲</button>';
-        $('[data-game="resume"]', card).addEventListener('click', this.togglePause.bind(this));
+          '<button type="button" class="game-go" data-game="resume">繼續遊戲</button>' +
+          '<button type="button" class="game-secondary" data-game="restart">重新開始</button>';
+        $('[data-game="resume"]', card).addEventListener('click', this.startCountdown.bind(this));
+        $('[data-game="restart"]', card).addEventListener('click', this.restart.bind(this));
+      } else if (kind === 'countdown') {
+        card.innerHTML =
+          '<div class="game-countdown-num">' + this.countdownVal + '</div>' +
+          '<p class="game-countdown-sub">準備繼續</p>';
       } else if (kind === 'over') {
         card.innerHTML =
           '<h3>遊戲結束</h3><p>這次得到 <strong>' + this.score + '</strong> 分。再試一次，越玩越聰明。</p>' +
