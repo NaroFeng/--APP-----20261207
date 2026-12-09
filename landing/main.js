@@ -177,6 +177,7 @@
 
   const introVideo = $("#introVideo");
   const videoFallback = $("#videoFallback");
+  const videoStage = $("#videoStage");
 
   function initVideo() {
     if (!introVideo || !videoFallback) return;
@@ -186,20 +187,25 @@
     const showVideo = () => {
       introVideo.hidden = false;
       introVideo.style.display = "block";
-      videoFallback.hidden = true;
-      videoFallback.style.display = "none";
-      if (videoShell) videoShell.classList.toggle("is-portrait", introVideo.videoHeight > introVideo.videoWidth);
+      if (videoStage) videoStage.hidden = false;
+      videoFallback.hidden = false;
+      videoFallback.style.display = "";
+      if (videoShell) {
+        videoShell.classList.add("has-video");
+        videoShell.classList.toggle("is-portrait", introVideo.videoHeight > introVideo.videoWidth);
+      }
     };
 
     const showPoster = () => {
       introVideo.hidden = true;
       introVideo.style.display = "none";
+      if (videoStage) videoStage.hidden = true;
       videoFallback.hidden = false;
       videoFallback.style.display = "";
-      if (videoShell) videoShell.classList.remove("is-portrait");
+      if (videoShell) videoShell.classList.remove("has-video", "is-portrait");
     };
 
-    // 預設顯示海報封面；確認 ./assets/video/intro.mp4 存在且可播放後才切換為播放器。
+    // 預設顯示海報封面；確認 ./assets/video/intro.mp4 存在且可播放後，在圖框右側展開播放器。
     showPoster();
 
     introVideo.addEventListener("loadedmetadata", showVideo, { once: true });

@@ -3540,19 +3540,120 @@ h4 {
   }
 }
 
-/* ---------- portrait product film (9:16) ---------- */
-.video-shell.is-portrait {
-  width: min(100%, 390px, calc(82vh * 9 / 16));
-  aspect-ratio: 9 / 16;
+/* ---------- framed product film (split layout) ---------- */
+.video-shell {
+  aspect-ratio: auto;
   min-height: 0;
-  margin-inline: auto;
-  border-radius: 28px;
-  background: #0b1220;
 }
 
-.video-shell.is-portrait video {
+.video-layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+  padding: clamp(28px, 4.5vw, 56px);
+}
+
+.video-shell.has-video .video-layout {
+  grid-template-columns: minmax(0, 1.15fr) minmax(250px, 320px);
+}
+
+.video-shell .video-overlay {
+  height: auto;
+  max-width: none;
+  padding: 0;
+}
+
+.video-shell.has-video .play-badge {
+  display: none;
+}
+
+.video-highlights {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.video-highlights li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.video-highlights strong {
+  color: #a9d8b8;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.video-highlights span {
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.video-cta-row {
+  margin-top: 18px;
+}
+
+.video-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 16;
+  justify-self: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 24px;
+  background: #050a08;
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.72);
+}
+
+.video-stage[hidden] {
+  display: none;
+}
+
+.video-shell .video-stage video {
+  position: static;
+  inset: auto;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #0b1220;
+  background: #050a08;
+}
+
+.video-shell.has-video:not(.is-portrait) .video-layout {
+  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
+}
+
+.video-shell.has-video:not(.is-portrait) .video-stage {
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 860px) {
+  .video-shell.has-video .video-layout,
+  .video-shell.has-video:not(.is-portrait) .video-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 20px;
+  }
+
+  .video-shell.has-video .video-stage {
+    order: -1;
+    max-width: min(100%, 310px);
+  }
 }
