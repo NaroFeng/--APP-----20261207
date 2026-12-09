@@ -7,42 +7,6 @@
    ★ 本檔獨立開啟時完全無作用（所有選擇器都以 .is-embed 開頭）。
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   ① 主 App 每日事件提示（js/main-app-bridge.js 動態插入到 .city__head）
-   -------------------------------------------------------------------------- */
-.mainapp-hint {
-  display: block;
-  margin: 6px 0 0;
-  padding: 8px 12px;
-  border: 2px solid var(--c-good, #3f8f6b);
-  border-radius: var(--radius, 12px);
-  background: var(--c-surface-2, #f6f1ec);
-  color: var(--c-ink, #33302c);
-  font-size: var(--fs-note, 15px);
-  font-weight: 700;
-  line-height: 1.45;
-  /* ★ 長者看得清楚：長字自動換行，絕不撐出水平捲軸 */
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-.mainapp-hint[hidden] { display: none !important; }
-
-/* 記事 Step 1 內的同一則提示（顏色沿用同一組變數） */
-.note__hint--mainapp {
-  display: block;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 2px solid var(--c-good, #3f8f6b);
-  border-radius: var(--radius, 12px);
-  background: var(--c-surface-2, #f6f1ec);
-  color: var(--c-ink, #33302c);
-  font-size: var(--fs-note, 15px);
-  font-weight: 700;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 /* ==========================================================================
    ② 嵌入模式：改為「可垂直捲動」＋「零水平溢出」
    --------------------------------------------------------------------------

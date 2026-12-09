@@ -711,17 +711,6 @@ async function onVoiceConfirm(payload) {
 function updateMainAppNoteHint() {
   const old = document.getElementById('mainapp-note-hint');
   if (old) old.remove();
-
-  let done = 0;
-  try { done = getMainAppTodayCompletedCount(); } catch (_) { done = 0; }
-  if (done <= 0) return;
-
-  const hint = document.createElement('p');
-  hint.id = 'mainapp-note-hint';
-  hint.className = 'note__hint note__hint--mainapp';
-  hint.textContent = `✅ 今日已完成 ${done} 項日常提醒，可新增建築`;
-  const host = el.noteCats && el.noteCats.parentNode;
-  if (host) host.insertBefore(hint, el.noteCats);
 }
 
 // ★ 主 App 在另一分頁完成提醒 → storage 事件 → 同步更新記事內的提示

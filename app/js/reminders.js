@@ -271,7 +271,7 @@ function syncTownMeds(meds){if(!state||!Array.isArray(meds))return;
   save();renderAll();}
 function syncFromTown(msg){if(!state||!msg)return;
   var cat=String(msg.category||''),d=Number(msg.delta||0);
-  if(cat==='medicine'||cat==='吃藥')cat='吃藥';else if(cat==='wellness'||cat==='運動'||cat==='行程')cat='行程';else return;
+  if(cat==='medicine'||cat==='吃藥')cat='吃藥';else if(cat==='garden'||cat==='運動'||cat==='行程')cat='行程';else return;
   if(d>0){var c=state.items.filter(function(i){return i.cat===cat&&!isDone(i)&&i.enabled;}).sort(byTime);
     if(c[0]){c[0].doneDate=today();c[0].doneAt=nowHM();}}
   else if(d<0){state.items.forEach(function(i){if(i.cat===cat&&isDone(i)){i.doneDate='';i.doneAt='';}});}

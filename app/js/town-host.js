@@ -80,7 +80,7 @@ window.addEventListener('message',function(ev){
   if(t==='town-sync-delta'){
     var cat=String(m.category||'');
     if(cat==='water'){var d=Number(m.delta||0);emitWater({op:d>0?'add':'undo',amount:Number(m.amount||250)});}
-    else if(cat==='medicine'||cat==='wellness'){var r=rem();if(r&&r.syncFromTown)try{r.syncFromTown(m);}catch(e){}}
+    else if(cat==='medicine'||cat==='garden'){var r=rem();if(r&&r.syncFromTown)try{r.syncFromTown(m);}catch(e){}}
   } else if(t==='town-backup-restored'){
     emitWater({op:'align',waterCount:Number(m.waterCount||0)});
     var r2=rem();if(r2&&r2.refresh)try{r2.refresh();}catch(e){}

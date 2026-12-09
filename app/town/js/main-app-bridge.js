@@ -1,6 +1,6 @@
 /**
  * js/main-app-bridge.js — 主 App（lohas-reminders）↔ 小鎮（銀髮生活城市）雙向同步橋接
- * ★ 唯一真相：water ← water.history；medicine ← 提醒 cat==='吃藥'；wellness ← 提醒 cat==='行程'（皆今日 doneDate===今天）
+ * ★ 唯一真相：water ← water.history；medicine ← 提醒 cat==='吃藥'；garden ← 提醒 cat==='行程'（皆今日 doneDate===今天）
  * ★ 水位 lohas-town-synced-v1（每日重置）＝各類已同步筆數 → delta 補記／扣減
  * ★ town:local-record → 推進水位（防迴圈）＋通知主 App；town:backup-restored → 重置水位；常態藥品 ↔ 主 App
  * ★ 本模組是 app/town 唯一可讀寫 localStorage 的模組（V2 紅線例外）
@@ -9,7 +9,6 @@ import { getBuilding, getBuildingName, getCategory } from './config.js';
 import { getAllPresets, putPreset, getLogsByDate, getActiveTheme } from './storage.js';
 import { getActiveRegimens } from './presets.js';
 import { commitRecord, decrementTodayRecord, refreshMedicineTarget } from './buffer.js';
-import { formatClock } from './date.js';
 
 export const MAIN_APP_STORAGE_KEY = 'lohas-reminders-v1';
 export const MAIN_APP_WATER_STATE_KEY = 'lohas-sync-state-v1';
@@ -18,16 +17,13 @@ export const MAIN_APP_SYNC_PING = 'lohas-sync-ping';
 
 const HINT_ID = 'mainapp-sync-hint';
 const BANNER_ID = 'town-sync-banner';
-const HINT_BAR_ID = 'mainapp-hint-bar';
-const HINT_LIST_ID = 'mainapp-hint-list';
 /** 三大類（唯一真相類別） */
-const TRACKED = ['water', 'medicine', 'wellness'];
-const ITEM_NAMES = { water: '喝水', medicine: '吃藥', wellness: '保健' };
-const EMOJI = { water: '💧', medicine: '💊', wellness: '🗓️' };
+const TRACKED = ['water', 'medicine', 'garden'];
+const ITEM_NAMES = { water: '喝水', medicine: '吃藥', garden: (getCategory('garden')?.actionLabel || 'garden') };
+const EMOJI = { water: '💧', medicine: '💊', garden: '🗓️' };
 const MAX_EVENTS_PER_PASS = 30;
 
 let townReady = false, syncInFlight = false, syncQueued = false, wmCache = null;
-let hintListText = '';
 const teardowns = [];
 
 /* ── 本機儲存讀寫（本模組是 app/town 唯一可碰 localStorage 的地方）── */
@@ -63,11 +59,11 @@ function readMainAppWaterCount(today) {
 }
 /** 唯一真相統計：三大類今日筆數 */
 function readTruth(today) {
-  const truth = { water: readMainAppWaterCount(today), medicine: 0, wellness: 0 };
+  const truth = { water: readMainAppWaterCount(today), medicine: 0, garden: 0 };
   for (const it of getReminderItems()) {
     if (!it || String(it.doneDate || '') !== today) continue;
     if (it.cat === '吃藥') truth.medicine += 1;
-    else if (it.cat === '行程') truth.wellness += 1;
+    else if (it.cat === '行程') truth.garden += 1;
   }
   return truth;
 }
@@ -83,7 +79,7 @@ export function hasMainAppTodayEvent() { return getMainAppTodayCompletedCount() 
 /* ── 水位 lohas-town-synced-v1（每日重置）── */
 function readWatermark(today) {
   const raw = readJSON(TOWN_SYNC_WATERMARK_KEY);
-  const wm = { date: today, water: 0, medicine: 0, wellness: 0 };
+  const wm = { date: today, water: 0, medicine: 0, garden: 0 };
   if (raw && raw.date === today) for (const t of TRACKED) wm[t] = Math.max(0, Number(raw[t] != null ? raw[t] : raw[`${t}Count`]) || 0);
   return wm;
 }
@@ -93,7 +89,7 @@ function getWatermark(today) {
 }
 function saveWatermark() {
   if (!wmCache) return false;
-  return writeLocalStorage(TOWN_SYNC_WATERMARK_KEY, JSON.stringify({ date: wmCache.date, water: wmCache.water, medicine: wmCache.medicine, wellness: wmCache.wellness, updatedAt: Date.now() }));
+  return writeLocalStorage(TOWN_SYNC_WATERMARK_KEY, JSON.stringify({ date: wmCache.date, water: wmCache.water, medicine: wmCache.medicine, garden: wmCache.garden, updatedAt: Date.now() }));
 }
 
 /* ── 小鎮資料（IndexedDB 一律經 storage.js／buffer.js）── */
@@ -174,8 +170,10 @@ export async function syncMainAppToTown() {
   try { do { syncQueued = false; summary = await runSyncPass(); } while (syncQueued); }
   catch (err) { console.warn('[silver-city] 主 App 自動同步失敗：', err); }
   finally { syncInFlight = false; }
-  if (summary.buildings.length) {
+  if (summary.added || summary.removed || summary.buildings.length) {
     try { const mod = await import('./ui.js'); if (mod && mod.renderAll) await mod.renderAll(); } catch (err) { /* noop */ }
+  }
+  if (summary.buildings.length) {
     const names = [];
     for (const b of summary.buildings) names.push(await resolveBuildingName(b.type, b.level));
     showAchievementBanner(names);
@@ -216,40 +214,8 @@ async function deleteTownMed(msg) {
   } catch (err) { console.warn('[silver-city] 小鎮藥品刪除同步失敗：', err); }
 }
 
-/* ── 頂部今日次數與紀錄查詢條（.mainapp-hint）── */
 async function updateHint() {
-  try {
-    const rows = await getTownLogs(todayISO());
-    const water = rows.filter((r) => r && r.type === 'water' && r.counted !== false).length;
-    hintListText = rows.filter((r) => r && TRACKED.indexOf(r.type) >= 0)
-      .sort((a, b) => (Number(a.time_stamp) || 0) - (Number(b.time_stamp) || 0))
-      .map((r) => `${EMOJI[r.type] || '•'} ${ITEM_NAMES[r.type] || r.type} ${formatClock(r.time_stamp)}${r.itemName ? `（${r.itemName}）` : ''}`).join('\n')
-      || '今天還沒有紀錄喔。';
-    let el = document.getElementById(HINT_ID);
-    if (!el) {
-      const host = document.querySelector('.city__head') || document.querySelector('.topbar__row') || document.querySelector('.app');
-      if (!host) return;
-      el = document.createElement('div');
-      el.id = HINT_ID;
-      el.className = 'mainapp-hint';
-      el.setAttribute('role', 'status');
-      el.setAttribute('aria-live', 'polite');
-      el.innerHTML = `<button type="button" id="${HINT_BAR_ID}" style="width:100%;text-align:left;font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;"></button>`
-        + `<span id="${HINT_LIST_ID}" hidden style="display:block;margin-top:.5rem;font-weight:600;white-space:pre-wrap;"></span>`;
-      host.appendChild(el);
-      const bar0 = document.getElementById(HINT_BAR_ID);
-      if (bar0) bar0.addEventListener('click', () => {
-        const list = document.getElementById(HINT_LIST_ID);
-        if (!list) return;
-        list.hidden = !list.hidden;
-        list.textContent = hintListText;
-      });
-    }
-    const bar = document.getElementById(HINT_BAR_ID);
-    if (bar) bar.textContent = `💧 今日喝水：${water} / ${getCategory('water').target || 3} 次（點此查看今日紀錄）`;
-    const list = document.getElementById(HINT_LIST_ID);
-    if (list && !list.hidden) list.textContent = hintListText;
-  } catch (_) { /* noop */ }
+  try { const el = document.getElementById(HINT_ID); if (el) el.remove(); } catch (_) { /* noop */ }
 }
 export function refreshMainAppToday() {
   const count = getMainAppTodayCompletedCount();
@@ -276,12 +242,12 @@ function onLocalRecord(ev) {
 /** 備份還原（示例城市）→ 重置水位 ＋ 通知主 App 歸零對齊 */
 async function onBackupRestored() {
   const today = todayISO();
-  const counts = { water: 0, medicine: 0, wellness: 0 };
+  const counts = { water: 0, medicine: 0, garden: 0 };
   for (const r of await getTownLogs(today)) {
     const t = String((r && r.type) || '');
     if (TRACKED.indexOf(t) >= 0 && r.counted !== false) counts[t] += 1;
   }
-  wmCache = { date: today, water: counts.water, medicine: counts.medicine, wellness: counts.wellness };
+  wmCache = { date: today, water: counts.water, medicine: counts.medicine, garden: counts.garden };
   saveWatermark();
   postToParent({ type: 'town-backup-restored', waterCount: counts.water });
   await pushMeds(); await updateHint();
