@@ -181,11 +181,14 @@
   function initVideo() {
     if (!introVideo || !videoFallback) return;
 
+    const videoShell = introVideo.closest(".video-shell");
+
     const showVideo = () => {
       introVideo.hidden = false;
       introVideo.style.display = "block";
       videoFallback.hidden = true;
       videoFallback.style.display = "none";
+      if (videoShell) videoShell.classList.toggle("is-portrait", introVideo.videoHeight > introVideo.videoWidth);
     };
 
     const showPoster = () => {
@@ -193,6 +196,7 @@
       introVideo.style.display = "none";
       videoFallback.hidden = false;
       videoFallback.style.display = "";
+      if (videoShell) videoShell.classList.remove("is-portrait");
     };
 
     // 預設顯示海報封面；確認 ./assets/video/intro.mp4 存在且可播放後才切換為播放器。

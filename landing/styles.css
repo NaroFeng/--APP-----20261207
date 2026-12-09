@@ -3539,3 +3539,20 @@ h4 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- portrait product film (9:16) ---------- */
+.video-shell.is-portrait {
+  width: min(100%, 390px, calc(82vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  min-height: 0;
+  margin-inline: auto;
+  border-radius: 28px;
+  background: #0b1220;
+}
+
+.video-shell.is-portrait video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0b1220;
+}
