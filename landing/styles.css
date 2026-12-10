@@ -3658,38 +3658,38 @@ h4 {
   }
 }
 
-/* ---------- video qr code card ---------- */
-.video-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px 22px;
-  margin-top: 20px;
+/* ---------- video feature row + large qr card ---------- */
+.video-shell .video-overlay > p {
   max-width: 560px;
 }
 
-.video-action-main {
-  flex: 1 1 220px;
+.video-feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 18px;
 }
 
-.video-action-main .video-cta-row {
-  margin-top: 0;
-}
-
-.video-action-main .video-chips {
-  margin-top: 14px;
+.video-feature-row .video-highlights {
+  margin: 0;
+  max-width: none;
 }
 
 .video-qr {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.08);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
+  text-align: center;
 }
 
 .video-qr[hidden] {
@@ -3697,34 +3697,53 @@ h4 {
 }
 
 .video-qr-frame {
-  flex: none;
-  padding: 6px;
-  border-radius: 10px;
+  width: 100%;
+  max-width: 184px;
+  padding: 8px;
+  border-radius: 14px;
   background: #ffffff;
 }
 
 .video-qr-frame img {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: 100%;
+  height: auto;
   object-fit: contain;
 }
 
 .video-qr-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .video-qr-text strong {
   color: #ffffff;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 
 .video-qr-text span {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.8);
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+@media (max-width: 1060px) {
+  .video-feature-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .video-qr {
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 860px) {
+  .video-qr {
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+  }
 }
